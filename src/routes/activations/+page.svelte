@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { callFn, formatDate } from '#lib/api';
+	import { callFn, formatDate, statusClass, statusLabel } from '#lib/api';
+	import Icon from '#lib/components/Icon.svelte';
 
 	let activations = $state<any[]>([]);
 	let loading = $state(true);
@@ -19,63 +20,58 @@
 		}
 	}
 
-	function resultClass(result: string) {
-		if (result === 'ok') return 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300';
-		return 'border-amber-500/30 bg-amber-500/10 text-amber-300';
-	}
-
 	onMount(load);
 </script>
 
-<div class="mx-auto max-w-7xl space-y-6">
-	<div class="flex items-center justify-between">
+<div class="page-wrap">
+	<div class="flex flex-wrap items-end justify-between gap-3">
 		<div>
-			<h1 class="text-2xl font-semibold">Ativações</h1>
-			<p class="text-sm text-slate-400">Últimas tentativas de ativação/check registradas pelo loader</p>
+			<h1 class="page-title">Ativações</h1>
+			<p class="page-sub">Últimas tentativas de ativação/check registradas pelo loader.</p>
 		</div>
-		<button onclick={load} class="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800">Atualizar</button>
+		<button type="button" onclick={load} class="btn-secondary" disabled={loading}>
+			<Icon name="refresh" size={16} class={loading ? 'animate-spin' : ''} /> Atualizar
+		</button>
 	</div>
 
 	{#if error}
-		<div class="rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</div>
+		<div class="alert-error"><Icon name="alert" size={18} class="mt-0.5 shrink-0" /><span>{error}</span></div>
 	{/if}
 
-	<div class="rounded-xl border border-slate-800 bg-slate-900">
-		<div class="overflow-x-auto">
-			<table class="w-full text-left text-sm">
-				<thead class="text-xs uppercase text-slate-500">
+	<section class="card overflow-hidden">
+		<div class="table-wrap">
+			<table class="w-full text-left">
+				<thead class="bg-[#fbfaff]">
 					<tr>
-						<th class="px-4 py-2">Data</th>
-						<th class="px-4 py-2">Key Hash</th>
-						<th class="px-4 py-2">HWID Hash</th>
-						<th class="px-4 py-2">Ação</th>
-						<th class="px-4 py-2">Resultado</th>
-						<th class="px-4 py-2">Loader</th>
-						<th class="px-4 py-2">Release</th>
+						<th class="th">Data</th>
+						<th class="th">Key Hash</th>
+						<th class="th">HWID Hash</th>
+						<th class="th">Ação</th>
+						<th class="th">Resultado</th>
+						<th class="th">Loader</th>
+						<th class="th">Release</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#if loading}
-						<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Carregando…</td></tr>
+						<tr><td colspan="7" class="td py-8 text-center text-slate-400">Carregando ativações…</td></tr>
 					{:else}
 						{#each activations as a}
-							<tr class="border-t border-slate-800/70">
-								<td class="px-4 py-2 text-slate-400">{formatDate(a.createdAt)}</td>
-								<td class="px-4 py-2 font-mono text-xs text-slate-300" title={a.keyHash}>{String(a.keyHash ?? '').slice(0, 14)}…</td>
-								<td class="px-4 py-2 font-mono text-xs text-slate-400" title={a.hwidHash}>{String(a.hwidHash ?? '').slice(0, 14)}…</td>
-								<td class="px-4 py-2">{a.action ?? '—'}</td>
-								<td class="px-4 py-2">
-									<span class="rounded-full border px-2 py-0.5 text-xs {resultClass(a.result ?? '')}">{a.result}</span>
-								</td>
-								<td class="px-4 py-2 text-slate-400">{a.loaderVersion ?? '—'}</td>
-								<td class="px-4 py-2 text-slate-400">{a.release ?? '—'}</td>
+							<tr class="row">
+								<td class="td text-xs text-slate-400">{formatDate(a.createdAt)}</td>
+								<td class="td font-mono text-xs text-slate-600" title={a.keyHash}>{String(a.keyHash ?? '').slice(0, 14)}…</td>
+								<td class="td font-mono text-xs text-slate-400" title={a.hwidHash}>{String(a.hwidHash ?? '').slice(0, 14)}…</td>
+								<td class="td text-xs font-semibold text-slate-600">{a.action ?? '—'}</td>
+								<td class="td"><span class="badge {statusClass(a.result)}">{statusLabel(a.result)}</span></td>
+								<td class="td text-xs text-slate-500">{a.loaderVersion ?? '—'}</td>
+								<td class="td text-xs text-slate-500">{a.release ?? '—'}</td>
 							</tr>
 						{:else}
-							<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Nenhuma ativação registrada.</td></tr>
+							<tr><td colspan="7" class="td py-10 text-center text-slate-400">Nenhuma ativação registrada.</td></tr>
 						{/each}
 					{/if}
 				</tbody>
 			</table>
 		</div>
-	</div>
+	</section>
 </div>

@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { callFn, copyText, formatDate } from '#lib/api';
+	import { callFn, copyText, formatDate, formatMoney, formatNumber, formatPercent } from '#lib/api';
+	import Icon from '#lib/components/Icon.svelte';
+	import Modal from '#lib/components/Modal.svelte';
+	import StatCard from '#lib/components/StatCard.svelte';
 
 	let resellers = $state<any[]>([]);
 	let loading = $state(true);
@@ -9,15 +12,33 @@
 	let success = $state('');
 	let createdCreds = $state<{ email: string; password: string } | null>(null);
 
-	let email = $state('');
-	let displayName = $state('');
-	let password = $state('');
-	let credits = $state(50);
-	let priceTableJson = $state('{\n  "1d": 1,\n  "7d": 5,\n  "30d": 10,\n  "90d": 25\n}');
-	let maxKeysPerDay = $state(100);
-	let canResetHwid = $state(true);
+	let modalOpen = $state(false);
+	let editing = $state<any>(null);
+	let form = $state({
+		email: '',
+		displayName: '',
+		password: '',
+		discountPercent: '',
+		contact: '',
+		notes: '',
+		active: true
+	});
 
-	async function loadResellers() {
+	let totals = $derived.by(() => {
+		let active = 0;
+		let ordersRevenue = 0;
+		let receivables = 0;
+		let salesRevenue = 0;
+		for (const r of resellers) {
+			if (r.active) active++;
+			ordersRevenue += Number(r.metrics?.ordersRevenue ?? 0);
+			receivables += Number(r.metrics?.receivables ?? 0);
+			salesRevenue += Number(r.metrics?.salesRevenue ?? 0);
+		}
+		return { active, ordersRevenue, receivables, salesRevenue };
+	});
+
+	async function load() {
 		loading = true;
 		error = '';
 		try {
@@ -30,66 +51,94 @@
 		}
 	}
 
-	async function createOrUpdate() {
+	function openNew() {
+		editing = null;
+		form = { email: '', displayName: '', password: '', discountPercent: '', contact: '', notes: '', active: true };
+		modalOpen = true;
+		error = '';
+		success = '';
+		createdCreds = null;
+	}
+
+	function openEdit(r: any) {
+		editing = r;
+		form = {
+			email: r.email || '',
+			displayName: r.displayName || '',
+			password: '',
+			discountPercent: r.discountPercent !== null && r.discountPercent !== undefined ? String(r.discountPercent) : '',
+			contact: r.contact || '',
+			notes: r.notes || '',
+			active: r.active !== false
+		};
+		modalOpen = true;
+		error = '';
+		success = '';
+	}
+
+	async function save(e: SubmitEvent) {
+		e.preventDefault();
 		busy = true;
 		error = '';
 		success = '';
 		createdCreds = null;
-		let priceTable: any;
 		try {
-			priceTable = JSON.parse(priceTableJson);
-		} catch {
-			error = 'Tabela de preços JSON inválida.';
-			busy = false;
-			return;
-		}
-		try {
-			const res = await callFn('adminUpsertReseller', {
-				email,
-				displayName: displayName || undefined,
-				password: password || undefined,
-				credits: Number(credits),
-				priceTable,
-				limits: { maxKeysPerDay: Number(maxKeysPerDay), canResetHwid }
-			});
-			if (res.created && res.password) {
-				createdCreds = { email, password: res.password };
-				success = 'Revendedor criado. Guarde a senha exibida abaixo: ela não será mostrada novamente.';
-			} else {
+			const discount = form.discountPercent === '' ? null : Number(form.discountPercent);
+			if (editing) {
+				await callFn('adminUpdateReseller', {
+					uid: editing.uid,
+					displayName: form.displayName || form.email,
+					discountPercent: discount,
+					contact: form.contact,
+					notes: form.notes
+				});
+				if (form.password.trim()) {
+					await callFn('adminUpsertReseller', {
+						email: editing.email,
+						displayName: form.displayName || form.email,
+						password: form.password.trim(),
+						discountPercent: discount,
+						contact: form.contact,
+						notes: form.notes
+					});
+					if (editing.active === false) {
+						await callFn('adminUpdateReseller', { uid: editing.uid, active: false });
+					}
+				}
 				success = 'Revendedor atualizado.';
+				modalOpen = false;
+			} else {
+				const res = await callFn('adminUpsertReseller', {
+					email: form.email,
+					displayName: form.displayName || undefined,
+					password: form.password.trim() || undefined,
+					discountPercent: discount,
+					contact: form.contact,
+					notes: form.notes
+				});
+				if (res.created && res.password) {
+					createdCreds = { email: form.email, password: res.password };
+					success = 'Revendedor criado. Guarde a senha exibida: ela não será mostrada novamente.';
+				} else {
+					success = 'Revendedor atualizado.';
+				}
+				modalOpen = false;
 			}
-			await loadResellers();
-		} catch (e: any) {
-			error = e?.message || 'Falha ao salvar revendedor.';
+			await load();
+		} catch (err: any) {
+			error = err?.message || 'Falha ao salvar revendedor.';
 		} finally {
 			busy = false;
 		}
 	}
 
-	async function adjustCredits(r: any) {
-		const input = prompt(`Créditos para ${r.email} (use - para remover, ex: 50 ou -10):`, '10');
-		if (input === null) return;
-		const delta = Number(input);
-		if (!Number.isFinite(delta) || !Number.isInteger(delta)) {
-			error = 'Valor inválido.';
-			return;
-		}
-		error = '';
-		try {
-			await callFn('adminUpdateReseller', { uid: r.uid, creditsDelta: delta });
-			success = 'Créditos atualizados.';
-			await loadResellers();
-		} catch (e: any) {
-			error = e?.message || 'Falha ao ajustar créditos.';
-		}
-	}
-
 	async function toggleActive(r: any) {
 		error = '';
+		success = '';
 		try {
 			await callFn('adminUpdateReseller', { uid: r.uid, active: !r.active });
-			success = r.active ? 'Revendedor desativado.' : 'Revendedor reativado.';
-			await loadResellers();
+			success = r.active ? `${r.displayName || r.email} foi desativado.` : `${r.displayName || r.email} foi reativado.`;
+			await load();
 		} catch (e: any) {
 			error = e?.message || 'Falha ao atualizar revendedor.';
 		}
@@ -101,117 +150,157 @@
 		success = 'Credenciais copiadas.';
 	}
 
-	onMount(loadResellers);
+	onMount(load);
 </script>
 
-<div class="mx-auto max-w-7xl space-y-6">
-	<h1 class="text-2xl font-semibold">Revendedores</h1>
+<div class="page-wrap">
+	<div class="flex flex-wrap items-end justify-between gap-3">
+		<div>
+			<h1 class="page-title">Revendedores</h1>
+			<p class="page-sub">Cadastro de vendedores, desconto individual e métricas de cada parceiro.</p>
+		</div>
+		<div class="flex gap-2">
+			<button type="button" onclick={load} class="btn-secondary" disabled={loading}><Icon name="refresh" size={16} class={loading ? 'animate-spin' : ''} /> Atualizar</button>
+			<button type="button" onclick={openNew} class="btn-primary"><Icon name="userPlus" size={17} /> Novo revendedor</button>
+		</div>
+	</div>
 
-	{#if error}
-		<div class="rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</div>
+	{#if error && !modalOpen}
+		<div class="alert-error"><Icon name="alert" size={18} class="mt-0.5 shrink-0" /><span>{error}</span></div>
 	{/if}
 	{#if success}
-		<div class="rounded-lg border border-emerald-500/30 bg-emerald-950/30 px-4 py-3 text-sm text-emerald-200">{success}</div>
+		<div class="alert-success"><Icon name="checkCircle" size={18} class="mt-0.5 shrink-0" /><span>{success}</span></div>
 	{/if}
 	{#if createdCreds}
-		<div class="rounded-xl border border-violet-500/40 bg-violet-950/30 p-4">
-			<div class="mb-2 text-sm font-medium text-violet-200">Credenciais do novo revendedor (uma única exibição)</div>
-			<div class="grid gap-2 font-mono text-sm">
-				<div>E-mail: <span class="select-all text-violet-100">{createdCreds.email}</span></div>
-				<div>Senha: <span class="select-all text-violet-100">{createdCreds.password}</span></div>
+		<div class="card border-violet-200 bg-violet-50/60 p-4">
+			<div class="mb-2 text-sm font-extrabold text-violet-800">Credenciais do novo revendedor — exibição única</div>
+			<div class="grid gap-1.5 font-mono text-sm text-violet-900">
+				<div>E-mail: <span class="select-all">{createdCreds.email}</span></div>
+				<div>Senha: <span class="select-all">{createdCreds.password}</span></div>
 			</div>
-			<button onclick={copyCreated} class="mt-3 rounded border border-violet-500/40 px-2.5 py-1 text-xs text-violet-200 hover:bg-violet-500/10">Copiar credenciais</button>
+			<button type="button" onclick={copyCreated} class="btn-soft mt-3"><Icon name="copy" size={15} /> Copiar credenciais</button>
 		</div>
 	{/if}
 
-	<section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-		<h2 class="mb-4 text-lg font-medium">Criar / atualizar revendedor</h2>
-		<div class="grid gap-4 md:grid-cols-2">
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-300">E-mail</span>
-				<input type="email" bind:value={email} class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
-			</label>
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-300">Nome</span>
-				<input type="text" bind:value={displayName} class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
-			</label>
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-300">Senha (vazio = gerar aleatória)</span>
-				<input type="text" bind:value={password} class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
-			</label>
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-300">Créditos iniciais</span>
-				<input type="number" min="0" bind:value={credits} class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
-			</label>
-			<label class="text-sm md:col-span-2">
-				<span class="mb-1 block text-slate-300">Tabela de preços (JSON: SKU → créditos)</span>
-				<textarea rows="6" bind:value={priceTableJson} class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs"></textarea>
-			</label>
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-300">Máx. keys por dia</span>
-				<input type="number" min="0" bind:value={maxKeysPerDay} class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
-			</label>
-			<label class="flex items-center gap-2 pt-6 text-sm text-slate-300">
-				<input type="checkbox" bind:checked={canResetHwid} />
-				Pode resetar HWID
-			</label>
-		</div>
-		<button onclick={createOrUpdate} disabled={busy} class="mt-4 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium hover:bg-violet-500 disabled:opacity-50">
-			{busy ? 'Salvando…' : 'Salvar revendedor'}
-		</button>
-	</section>
+	<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+		<StatCard tone="dark" label="Revendedores ativos" value="{totals.active} / {resellers.length}" subtitle="Parceiros cadastrados" icon="store" />
+		<StatCard label="Receita de pedidos" value={formatMoney(totals.ordersRevenue)} subtitle="PIX pagos pelos revendedores" icon="dollar" tone="soft" />
+		<StatCard label="Vendas a clientes" value={formatMoney(totals.salesRevenue)} subtitle="Vendas recebidas pelos revendedores" icon="cart" tone="soft" />
+		<StatCard label="A receber dos clientes" value={formatMoney(totals.receivables)} subtitle="Vendas pendentes dos revendedores" icon="wallet" tone="soft" />
+	</div>
 
-	<section class="rounded-xl border border-slate-800 bg-slate-900">
-		<div class="flex items-center justify-between border-b border-slate-800 px-4 py-3">
-			<div class="text-sm font-medium text-slate-300">Revendedores cadastrados</div>
-			<button onclick={loadResellers} class="rounded border border-slate-700 px-2.5 py-1 text-xs hover:bg-slate-800">Atualizar</button>
+	{#if loading}
+		<div class="card p-8 text-center text-sm text-slate-400">Carregando revendedores…</div>
+	{:else if !resellers.length}
+		<div class="card flex flex-col items-center justify-center gap-3 p-12 text-center">
+			<div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600"><Icon name="store" size={26} /></div>
+			<div>
+				<h2 class="text-base font-extrabold text-slate-900">Nenhum revendedor cadastrado</h2>
+				<p class="mt-1 text-sm text-slate-400">Cadastre vendedores para que comprem keys com desconto via PIX e revendam aos clientes.</p>
+			</div>
+			<button type="button" onclick={openNew} class="btn-primary mt-1"><Icon name="userPlus" size={17} /> Cadastrar revendedor</button>
 		</div>
-		<div class="overflow-x-auto">
-			<table class="w-full text-left text-sm">
-				<thead class="text-xs uppercase text-slate-500">
-					<tr>
-						<th class="px-4 py-2">E-mail</th>
-						<th class="px-4 py-2">Nome</th>
-						<th class="px-4 py-2">Status</th>
-						<th class="px-4 py-2">Créditos</th>
-						<th class="px-4 py-2">Preços</th>
-						<th class="px-4 py-2">Criado</th>
-						<th class="px-4 py-2">Ações</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#if loading}
-						<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Carregando…</td></tr>
-					{:else}
-						{#each resellers as r}
-							<tr class="border-t border-slate-800/70">
-								<td class="px-4 py-2">{r.email}</td>
-								<td class="px-4 py-2">{r.displayName || '—'}</td>
-								<td class="px-4 py-2">
-									<span class="rounded-full border px-2 py-0.5 text-xs {r.active ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-red-500/30 bg-red-500/10 text-red-300'}">
-										{r.active ? 'ativo' : 'inativo'}
-									</span>
-								</td>
-								<td class="px-4 py-2 font-semibold text-violet-300">{r.credits}</td>
-								<td class="px-4 py-2 font-mono text-xs text-slate-400">
-									{Object.entries(r.priceTable ?? {}).map(([k, v]) => `${k}=${v}`).join(' · ') || '—'}
-								</td>
-								<td class="px-4 py-2 text-slate-400">{formatDate(r.createdAt)}</td>
-								<td class="px-4 py-2">
-									<div class="flex flex-wrap gap-1.5">
-										<button onclick={() => adjustCredits(r)} class="rounded border border-sky-500/40 px-2 py-1 text-xs text-sky-300 hover:bg-sky-500/10">Créditos</button>
-										<button onclick={() => toggleActive(r)} class="rounded border border-slate-600 px-2 py-1 text-xs text-slate-300 hover:bg-slate-800">
-											{r.active ? 'Desativar' : 'Ativar'}
-										</button>
-									</div>
-								</td>
-							</tr>
-						{:else}
-							<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Nenhum revendedor cadastrado.</td></tr>
-						{/each}
-					{/if}
-				</tbody>
-			</table>
+	{:else}
+		<div class="grid gap-4 xl:grid-cols-2">
+			{#each resellers as r}
+				{@const m = r.metrics ?? {}}
+				<article class="card p-5">
+					<div class="flex items-start justify-between gap-3">
+						<div class="flex min-w-0 items-center gap-3">
+							<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-[#3b0f7a] text-sm font-extrabold text-white">
+								{(r.displayName || r.email || 'R').slice(0, 2).toUpperCase()}
+							</div>
+							<div class="min-w-0">
+								<h2 class="truncate text-base font-extrabold tracking-tight text-slate-900">{r.displayName || 'Sem nome'}</h2>
+								<div class="truncate text-xs text-slate-400">{r.email}</div>
+							</div>
+						</div>
+						<span class="badge {r.active ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-600'}">
+							{r.active ? 'Ativo' : 'Inativo'}
+						</span>
+					</div>
+
+					<div class="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
+						<span class="rounded-full bg-violet-50 px-2.5 py-1 text-violet-700">
+							{r.discountPercent !== null && r.discountPercent !== undefined ? `Desconto individual ${formatPercent(r.discountPercent)}` : 'Desconto padrão do produto'}
+						</span>
+						{#if r.contact}<span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">{r.contact}</span>{/if}
+						<span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-500">Desde {formatDate(r.createdAt)}</span>
+					</div>
+
+					<div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+						<div class="rounded-2xl bg-[#fbfaff] p-3">
+							<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Keys</div>
+							<div class="mt-1 text-lg font-extrabold text-slate-900">{formatNumber(m.keysTotal)}</div>
+							<div class="text-[10px] text-slate-400">{m.keysAvailable ?? 0} disp. · {m.keysActive ?? 0} ativas</div>
+						</div>
+						<div class="rounded-2xl bg-[#fbfaff] p-3">
+							<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Clientes</div>
+							<div class="mt-1 text-lg font-extrabold text-slate-900">{formatNumber(m.clientsCount)}</div>
+							<div class="text-[10px] text-slate-400">{m.salesCount ?? 0} venda(s)</div>
+						</div>
+						<div class="rounded-2xl bg-violet-50/70 p-3">
+							<div class="text-[10px] font-bold uppercase tracking-wide text-violet-500">Receita pedidos</div>
+							<div class="mt-1 text-base font-extrabold text-violet-800">{formatMoney(m.ordersRevenue)}</div>
+							<div class="text-[10px] text-violet-500">{m.ordersPaidCount ?? 0} pedido(s) pago(s)</div>
+						</div>
+						<div class="rounded-2xl bg-amber-50/70 p-3">
+							<div class="text-[10px] font-bold uppercase tracking-wide text-amber-600">A receber</div>
+							<div class="mt-1 text-base font-extrabold text-amber-800">{formatMoney(m.receivables)}</div>
+							<div class="text-[10px] text-amber-600">{m.pendingOrders ?? 0} pedido(s) PIX pendente(s)</div>
+						</div>
+					</div>
+
+					<div class="mt-4 flex flex-wrap items-center gap-2">
+						<button type="button" onclick={() => openEdit(r)} class="btn-soft"><Icon name="pencil" size={15} /> Editar</button>
+						<a href="/sales?reseller={r.uid}" class="btn-xs"><Icon name="cart" size={13} /> Vendas</a>
+						<a href="/keys?reseller={r.uid}" class="btn-xs"><Icon name="key" size={13} /> Keys</a>
+						<button type="button" onclick={() => toggleActive(r)} class={r.active ? 'btn-danger ml-auto' : 'btn-success ml-auto'}>
+							<Icon name={r.active ? 'x' : 'check'} size={13} /> {r.active ? 'Desativar' : 'Reativar'}
+						</button>
+					</div>
+				</article>
+			{/each}
 		</div>
-	</section>
+	{/if}
 </div>
+
+<Modal open={modalOpen} title={editing ? 'Editar revendedor' : 'Novo revendedor'} subtitle="O desconto individual substitui o desconto padrão dos produtos para este vendedor." onclose={() => (modalOpen = false)} size="md">
+	<form onsubmit={save} class="space-y-4">
+		{#if error}<div class="alert-error"><Icon name="alert" size={17} class="mt-0.5 shrink-0" /><span>{error}</span></div>{/if}
+		<div class="grid gap-4 sm:grid-cols-2">
+			<label class="block">
+				<span class="label">E-mail de acesso</span>
+				<input type="email" bind:value={form.email} required disabled={!!editing} placeholder="revendedor@email.com" class="input" />
+			</label>
+			<label class="block">
+				<span class="label">Nome / apelido</span>
+				<input type="text" bind:value={form.displayName} placeholder="Nome do vendedor" maxlength="80" class="input" />
+			</label>
+			<label class="block">
+				<span class="label">{editing ? 'Nova senha (opcional)' : 'Senha (vazio = gerar aleatória)'}</span>
+				<input type="text" bind:value={form.password} placeholder={editing ? 'Deixe vazio para manter' : 'Mínimo 8 caracteres'} class="input" autocomplete="new-password" />
+			</label>
+			<label class="block">
+				<span class="label">Desconto individual (%)</span>
+				<input type="number" step="0.01" min="0" max="95" bind:value={form.discountPercent} placeholder="Vazio = padrão do produto" class="input" />
+				<span class="mt-1 block text-[11px] text-slate-400">Deixe vazio para usar o desconto cadastrado em cada produto.</span>
+			</label>
+			<label class="block">
+				<span class="label">Contato (opcional)</span>
+				<input type="text" bind:value={form.contact} placeholder="WhatsApp, Telegram…" maxlength="120" class="input" />
+			</label>
+			<label class="block">
+				<span class="label">Observações (opcional)</span>
+				<input type="text" bind:value={form.notes} maxlength="300" placeholder="Anotações internas" class="input" />
+			</label>
+		</div>
+		<div class="flex justify-end gap-2 pt-1">
+			<button type="button" onclick={() => (modalOpen = false)} class="btn-secondary">Cancelar</button>
+			<button type="submit" disabled={busy} class="btn-primary">
+				{#if busy}<Icon name="loader" size={16} class="animate-spin" />{/if}
+				{editing ? 'Salvar alterações' : 'Cadastrar revendedor'}
+			</button>
+		</div>
+	</form>
+</Modal>

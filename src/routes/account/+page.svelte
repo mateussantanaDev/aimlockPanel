@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { callFn } from '#lib/api';
+	import { authState } from '#lib/auth.svelte';
+	import Icon from '#lib/components/Icon.svelte';
 
-	let currentPassword = $state('');
 	let newPassword = $state('');
 	let confirmPassword = $state('');
 	let busy = $state(false);
@@ -23,10 +24,9 @@
 		busy = true;
 		try {
 			await callFn('resellerUpdatePassword', { newPassword });
-			success = 'Senha atualizada.';
+			success = 'Senha atualizada com sucesso.';
 			newPassword = '';
 			confirmPassword = '';
-			currentPassword = '';
 		} catch (err: any) {
 			error = err?.message || 'Falha ao atualizar senha.';
 		} finally {
@@ -35,24 +35,34 @@
 	}
 </script>
 
-<div class="mx-auto max-w-md space-y-6">
-	<h1 class="text-2xl font-semibold">Alterar Senha</h1>
+<div class="page-wrap max-w-lg">
+	<div>
+		<h1 class="page-title">Alterar senha</h1>
+		<p class="page-sub">Conta {authState.email} · {authState.role === 'admin' ? 'Administrador' : 'Revendedor'}</p>
+	</div>
+
 	{#if error}
-		<div class="rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</div>
+		<div class="alert-error"><Icon name="alert" size={18} class="mt-0.5 shrink-0" /><span>{error}</span></div>
 	{/if}
 	{#if success}
-		<div class="rounded-lg border border-emerald-500/30 bg-emerald-950/30 px-4 py-3 text-sm text-emerald-200">{success}</div>
+		<div class="alert-success"><Icon name="checkCircle" size={18} class="mt-0.5 shrink-0" /><span>{success}</span></div>
 	{/if}
-	<form onsubmit={changePassword} class="space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-6">
-		<label class="block text-sm">
-			<span class="mb-1 block text-slate-300">Nova senha</span>
-			<input type="password" bind:value={newPassword} required minlength="8" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+
+	<form onsubmit={changePassword} class="card space-y-4 p-6">
+		<div class="flex items-start gap-3 rounded-2xl bg-violet-50/70 p-3.5 text-xs leading-relaxed text-violet-700">
+			<Icon name="lock" size={16} class="mt-0.5 shrink-0" />
+			<span>Use uma senha forte com pelo menos 8 caracteres, letras e números. Ela é usada para acessar este painel.</span>
+		</div>
+		<label class="block">
+			<span class="label">Nova senha</span>
+			<input type="password" bind:value={newPassword} required minlength="8" autocomplete="new-password" class="input" placeholder="Mínimo 8 caracteres" />
 		</label>
-		<label class="block text-sm">
-			<span class="mb-1 block text-slate-300">Confirmar nova senha</span>
-			<input type="password" bind:value={confirmPassword} required minlength="8" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+		<label class="block">
+			<span class="label">Confirmar nova senha</span>
+			<input type="password" bind:value={confirmPassword} required minlength="8" autocomplete="new-password" class="input" placeholder="Repita a nova senha" />
 		</label>
-		<button type="submit" disabled={busy} class="rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium hover:bg-violet-500 disabled:opacity-50">
+		<button type="submit" disabled={busy} class="btn-primary w-full">
+			{#if busy}<Icon name="loader" size={16} class="animate-spin" />{/if}
 			{busy ? 'Salvando…' : 'Salvar nova senha'}
 		</button>
 	</form>

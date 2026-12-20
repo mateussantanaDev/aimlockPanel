@@ -1,36 +1,42 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { callFn, copyText, downloadCsv, formatDate, formatDay, statusClass } from '#lib/api';
+	import { page } from '$app/state';
+	import { callFn, copyText, downloadCsv, formatDate, formatDay, formatMoney, statusClass, statusLabel } from '#lib/api';
+	import Icon from '#lib/components/Icon.svelte';
 
 	let keys = $state<any[]>([]);
+	let products = $state<any[]>([]);
+	let resellers = $state<any[]>([]);
 	let loading = $state(true);
 	let busy = $state(false);
 	let error = $state('');
 	let success = $state('');
 
-	// filtros
 	let statusFilter = $state('');
-	let search = $state('');
+	let productFilter = $state('');
+	let resellerFilter = $state(page.url.searchParams.get('reseller') ?? '');
+	let search = $state(page.url.searchParams.get('search') ?? '');
 
-	// geração
 	let count = $state(1);
-	let sku = $state('30d');
-	let durationDays = $state(30);
+	let productId = $state('');
+	let resellerId = $state(page.url.searchParams.get('reseller') ?? '');
+	let clientName = $state('');
+	let clientContact = $state('');
 	let notes = $state('');
 	let generated = $state<any[]>([]);
 	let generatedBatch = $state('');
 
-	const skuOptions = [
-		{ value: '1d', label: '1 dia', days: 1 },
-		{ value: '7d', label: '7 dias', days: 7 },
-		{ value: '30d', label: '30 dias', days: 30 },
-		{ value: '90d', label: '90 dias', days: 90 },
-		{ value: 'lifetime', label: 'Lifetime (sem expiração)', days: 0 }
-	];
-
-	function onSkuChange() {
-		const f = skuOptions.find((o) => o.value === sku);
-		if (f) durationDays = f.days;
+	async function loadMeta() {
+		try {
+			const [prodRes, resRes] = await Promise.all([callFn('adminListProducts'), callFn('adminListResellers')]);
+			products = prodRes.products ?? [];
+			resellers = resRes.resellers ?? [];
+			if (!productId && products.length) {
+				productId = (products.find((p) => p.id === '30d') ?? products[0]).id;
+			}
+		} catch (e: any) {
+			error = e?.message || 'Falha ao carregar produtos/revendedores.';
+		}
 	}
 
 	async function loadKeys() {
@@ -39,8 +45,10 @@
 		try {
 			const res = await callFn('adminListKeys', {
 				status: statusFilter || undefined,
-				search: search || undefined,
-				limit: 200
+				productId: productFilter || undefined,
+				resellerId: resellerFilter || undefined,
+				search: search.trim() || undefined,
+				limit: 300
 			});
 			keys = res.keys ?? [];
 		} catch (e: any) {
@@ -50,23 +58,29 @@
 		}
 	}
 
-	async function generate() {
+	async function generate(e: SubmitEvent) {
+		e.preventDefault();
 		busy = true;
 		error = '';
 		success = '';
 		try {
 			const res = await callFn('adminGenerateKeys', {
 				count: Number(count),
-				sku,
-				durationDays: Number(durationDays),
-				notes
+				productId,
+				notes,
+				resellerId: resellerId || undefined,
+				clientName: clientName.trim() || undefined,
+				clientContact: clientContact.trim() || undefined
 			});
 			generated = res.keys ?? [];
 			generatedBatch = res.batchId;
-			success = `${generated.length} key(s) geradas. Copie agora: elas não poderão ser exibidas novamente.`;
+			success = `${generated.length} key(s) geradas${resellerId ? ' para o revendedor selecionado' : ''}. Copie agora: o texto completo não é exibido novamente.`;
+			clientName = '';
+			clientContact = '';
+			notes = '';
 			await loadKeys();
-		} catch (e: any) {
-			error = e?.message || 'Falha ao gerar keys.';
+		} catch (err: any) {
+			error = err?.message || 'Falha ao gerar keys.';
 		} finally {
 			busy = false;
 		}
@@ -96,7 +110,8 @@
 	}
 
 	async function setExpiry(k: any) {
-		const input = prompt('Nova data de expiração (AAAA-MM-DD) ou vazio para sem expiração:', '');
+		const current = k.expiresAt ? new Date(k.expiresAt).toISOString().slice(0, 10) : '';
+		const input = prompt('Nova data de expiração (AAAA-MM-DD) ou vazio para sem expiração:', current);
 		if (input === null) return;
 		let expiresAt: number | null = null;
 		if (input.trim()) {
@@ -113,6 +128,7 @@
 	async function removeKey(k: any) {
 		if (!confirm(`Excluir permanentemente a key ••••-${k.keyHint}?`)) return;
 		error = '';
+		success = '';
 		try {
 			await callFn('adminDeleteKey', { keyHash: k.keyHash });
 			success = 'Key excluída.';
@@ -129,144 +145,204 @@
 
 	function exportCsv() {
 		downloadCsv(
-			`nver-keys-${generatedBatch.slice(0, 8)}.csv`,
+			`aimlock-keys-${generatedBatch.slice(0, 8)}.csv`,
 			['key', 'keyHint', 'sku', 'durationDays'],
 			generated.map((k) => [k.key, k.keyHint, k.sku, k.durationDays])
 		);
 	}
 
-	onMount(loadKeys);
+	let selectedProduct = $derived(products.find((p) => p.id === productId));
+
+	onMount(async () => {
+		await Promise.all([loadMeta(), loadKeys()]);
+	});
 </script>
 
-<div class="mx-auto max-w-7xl space-y-6">
-	<div class="flex items-center justify-between">
+<div class="page-wrap">
+	<div class="flex flex-wrap items-end justify-between gap-3">
 		<div>
-			<h1 class="text-2xl font-semibold">Keys</h1>
-			<p class="text-sm text-slate-400">Geração, revogação, reset de HWID e validade</p>
+			<h1 class="page-title">Keys</h1>
+			<p class="page-sub">Geração, revogação, reset de HWID e validade de todas as keys.</p>
 		</div>
+		<button type="button" onclick={loadKeys} class="btn-secondary" disabled={loading}>
+			<Icon name="refresh" size={16} class={loading ? 'animate-spin' : ''} /> Atualizar
+		</button>
 	</div>
 
 	{#if error}
-		<div class="rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</div>
+		<div class="alert-error"><Icon name="alert" size={18} class="mt-0.5 shrink-0" /><span>{error}</span></div>
 	{/if}
 	{#if success}
-		<div class="rounded-lg border border-emerald-500/30 bg-emerald-950/30 px-4 py-3 text-sm text-emerald-200">{success}</div>
+		<div class="alert-success"><Icon name="checkCircle" size={18} class="mt-0.5 shrink-0" /><span>{success}</span></div>
 	{/if}
 
-	<section class="rounded-xl border border-slate-800 bg-slate-900 p-5">
-		<h2 class="mb-4 text-lg font-medium">Gerar keys</h2>
-		<div class="grid gap-4 md:grid-cols-5">
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-300">Quantidade</span>
-				<input type="number" min="1" max="100" bind:value={count} class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
-			</label>
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-300">Plano / SKU</span>
-				<select bind:value={sku} onchange={onSkuChange} class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2">
-					{#each skuOptions as o}
-						<option value={o.value}>{o.label}</option>
-					{/each}
-				</select>
-			</label>
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-300">Duração (dias; 0 = lifetime)</span>
-				<input type="number" min="0" max="3650" bind:value={durationDays} class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
-			</label>
-			<label class="text-sm md:col-span-2">
-				<span class="mb-1 block text-slate-300">Observação</span>
-				<input type="text" bind:value={notes} maxlength="300" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" placeholder="lote, cliente, etc." />
-			</label>
+	<section class="card p-5">
+		<div class="mb-4 flex items-start gap-3">
+			<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-600"><Icon name="key" size={19} /></div>
+			<div>
+				<h2 class="text-base font-extrabold tracking-tight text-slate-900">Gerar keys</h2>
+				<p class="mt-0.5 text-xs text-slate-400">Escolha o produto cadastrado. Opcionalmente vincule a um revendedor ou cliente.</p>
+			</div>
 		</div>
-		<button onclick={generate} disabled={busy} class="mt-4 rounded-lg bg-violet-600 px-4 py-2 text-sm font-medium hover:bg-violet-500 disabled:opacity-50">
-			{busy ? 'Gerando…' : 'Gerar keys'}
-		</button>
+		<form onsubmit={generate} class="space-y-4">
+			<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+				<label class="block">
+					<span class="label">Produto</span>
+					<select bind:value={productId} required class="select">
+						{#each products as p}
+							<option value={p.id}>{p.name} · {formatMoney(p.price)}</option>
+						{/each}
+					</select>
+					{#if selectedProduct}
+						<span class="mt-1 block text-[11px] text-slate-400">
+							{selectedProduct.durationDays === 0 ? 'Lifetime' : `${selectedProduct.durationDays} dia(s)`} · revendedor paga {formatMoney(selectedProduct.resellerPrice)}
+						</span>
+					{/if}
+				</label>
+				<label class="block">
+					<span class="label">Quantidade</span>
+					<input type="number" min="1" max="100" bind:value={count} required class="input" />
+				</label>
+				<label class="block">
+					<span class="label">Vincular ao revendedor (opcional)</span>
+					<select bind:value={resellerId} class="select">
+						<option value="">Sem revendedor (admin)</option>
+						{#each resellers as r}
+							<option value={r.uid}>{r.displayName || r.email}</option>
+						{/each}
+					</select>
+				</label>
+				<label class="block">
+					<span class="label">Nome do cliente (opcional)</span>
+					<input type="text" bind:value={clientName} maxlength="80" placeholder="Cria o cliente vinculado (qtd 1)" class="input" />
+				</label>
+				<label class="block">
+					<span class="label">Contato do cliente (opcional)</span>
+					<input type="text" bind:value={clientContact} maxlength="120" placeholder="WhatsApp, Discord…" class="input" />
+				</label>
+				<label class="block md:col-span-2 xl:col-span-3">
+					<span class="label">Observação</span>
+					<input type="text" bind:value={notes} maxlength="300" placeholder="lote, campanha, etc." class="input" />
+				</label>
+			</div>
+			<button type="submit" disabled={busy || !productId} class="btn-primary">
+				{#if busy}<Icon name="loader" size={16} class="animate-spin" />{:else}<Icon name="plus" size={16} />{/if}
+				{busy ? 'Gerando…' : 'Gerar keys'}
+			</button>
+		</form>
 
 		{#if generated.length}
-			<div class="mt-5 rounded-lg border border-violet-500/30 bg-violet-950/20 p-4">
-				<div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-					<div class="text-sm font-medium text-violet-200">Keys geradas (exibidas apenas agora)</div>
+			<div class="mt-5 rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
+				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+					<div class="text-sm font-extrabold text-violet-800">Keys geradas — copie agora</div>
 					<div class="flex gap-2">
-						<button onclick={copyKeys} class="rounded border border-slate-700 px-2.5 py-1 text-xs hover:bg-slate-800">Copiar todas</button>
-						<button onclick={exportCsv} class="rounded border border-slate-700 px-2.5 py-1 text-xs hover:bg-slate-800">Baixar CSV</button>
+						<button type="button" onclick={copyKeys} class="btn-xs"><Icon name="copy" size={13} /> Copiar todas</button>
+						<button type="button" onclick={exportCsv} class="btn-xs"><Icon name="download" size={13} /> Baixar CSV</button>
 					</div>
 				</div>
-				<div class="max-h-52 overflow-auto rounded bg-slate-950 p-3 font-mono text-xs text-violet-200">
+				<div class="max-h-52 space-y-1.5 overflow-auto rounded-xl border border-violet-100 bg-white p-3">
 					{#each generated as g}
-						<div class="select-all">{g.key}</div>
+						<div class="select-all font-mono text-xs text-violet-800">{g.key}</div>
 					{/each}
 				</div>
 			</div>
 		{/if}
 	</section>
 
-	<section class="rounded-xl border border-slate-800 bg-slate-900">
-		<div class="flex flex-wrap items-end gap-3 border-b border-slate-800 p-4">
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-400">Status</span>
-				<select bind:value={statusFilter} onchange={loadKeys} class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2">
+	<section class="card overflow-hidden">
+		<div class="flex flex-wrap items-end gap-3 border-b border-violet-50 p-4">
+			<label class="block">
+				<span class="label">Status</span>
+				<select bind:value={statusFilter} onchange={loadKeys} class="select min-w-36">
 					<option value="">Todos</option>
-					<option value="unused">unused</option>
-					<option value="active">active</option>
-					<option value="expired">expired</option>
-					<option value="revoked">revoked</option>
+					<option value="unused">Não usada</option>
+					<option value="active">Ativa</option>
+					<option value="expired">Expirada</option>
+					<option value="revoked">Revogada</option>
 				</select>
 			</label>
-			<label class="text-sm">
-				<span class="mb-1 block text-slate-400">Buscar</span>
-				<input type="text" bind:value={search} placeholder="hint, nota, sku, hash" class="w-64 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+			<label class="block">
+				<span class="label">Produto</span>
+				<select bind:value={productFilter} onchange={loadKeys} class="select min-w-36">
+					<option value="">Todos</option>
+					{#each products as p}<option value={p.id}>{p.name}</option>{/each}
+				</select>
 			</label>
-			<button onclick={loadKeys} class="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800">Filtrar</button>
-			<span class="ml-auto text-xs text-slate-500">{keys.length} key(s)</span>
+			<label class="block">
+				<span class="label">Revendedor</span>
+				<select bind:value={resellerFilter} onchange={loadKeys} class="select min-w-40">
+					<option value="">Todos</option>
+					<option value="__none__">Sem revendedor</option>
+					{#each resellers as r}<option value={r.uid}>{r.displayName || r.email}</option>{/each}
+				</select>
+			</label>
+			<label class="block min-w-48 flex-1">
+				<span class="label">Buscar</span>
+				<input type="text" bind:value={search} placeholder="hint, cliente, nota, sku, hash" class="input" />
+			</label>
+			<button type="button" onclick={loadKeys} class="btn-soft"><Icon name="filter" size={15} /> Filtrar</button>
+			<span class="ml-auto pb-2 text-xs font-semibold text-slate-400">{keys.length} key(s)</span>
 		</div>
-		<div class="overflow-x-auto">
-			<table class="w-full text-left text-sm">
-				<thead class="text-xs uppercase text-slate-500">
+		<div class="table-wrap">
+			<table class="w-full text-left">
+				<thead class="bg-[#fbfaff]">
 					<tr>
-						<th class="px-4 py-2">Key Hint</th>
-						<th class="px-4 py-2">SKU</th>
-						<th class="px-4 py-2">Status</th>
-						<th class="px-4 py-2">HWID</th>
-						<th class="px-4 py-2">Expira</th>
-						<th class="px-4 py-2">Criada</th>
-						<th class="px-4 py-2">Notas</th>
-						<th class="px-4 py-2">Ações</th>
+						<th class="th">Key</th>
+						<th class="th">Produto</th>
+						<th class="th">Origem / Cliente</th>
+						<th class="th">Status</th>
+						<th class="th">HWID</th>
+						<th class="th">Expira</th>
+						<th class="th">Criada</th>
+						<th class="th text-right">Ações</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#if loading}
-						<tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">Carregando…</td></tr>
+						<tr><td colspan="8" class="td py-8 text-center text-slate-400">Carregando keys…</td></tr>
 					{:else}
 						{#each keys as k}
-							<tr class="border-t border-slate-800/70 align-top">
-								<td class="px-4 py-2 font-mono">••••-{k.keyHint}</td>
-								<td class="px-4 py-2">{k.sku} <span class="text-xs text-slate-500">({k.durationDays}d)</span></td>
-								<td class="px-4 py-2">
-									<span class="rounded-full border px-2 py-0.5 text-xs {statusClass(k.status)}">{k.status}</span>
-									{#if k.status === 'revoked' && k.revokeReason}
-										<div class="mt-1 text-xs text-slate-500">{k.revokeReason}</div>
-									{/if}
+							<tr class="row align-top">
+								<td class="td">
+									<div class="font-mono font-bold text-slate-800">••••-{k.keyHint}</div>
+									{#if k.notes}<div class="mt-0.5 max-w-40 truncate text-[11px] text-slate-400" title={k.notes}>{k.notes}</div>{/if}
 								</td>
-								<td class="px-4 py-2 font-mono text-xs text-slate-400">{k.boundHwidMasked ?? '—'}</td>
-								<td class="px-4 py-2 text-slate-400">{k.durationDays === 0 && !k.expiresAt ? 'lifetime' : formatDay(k.expiresAt)}</td>
-								<td class="px-4 py-2 text-slate-400">{formatDate(k.createdAt)}</td>
-								<td class="max-w-48 truncate px-4 py-2 text-slate-400">{k.notes || '—'}</td>
-								<td class="px-4 py-2">
-									<div class="flex flex-wrap gap-1.5">
+								<td class="td">
+									<div class="font-semibold text-slate-700">{k.productName || k.sku}</div>
+									<div class="text-[11px] text-slate-400">{k.durationDays === 0 ? 'Lifetime' : `${k.durationDays} dia(s)`}</div>
+								</td>
+								<td class="td">
+									{#if k.resellerId}
+										<span class="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-700">{k.resellerName || 'Revendedor'}</span>
+									{:else}
+										<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">Admin</span>
+									{/if}
+									{#if k.clientName}<div class="mt-1 text-[11px] font-semibold text-slate-600">{k.clientName}</div>{/if}
+								</td>
+								<td class="td">
+									<span class="badge {statusClass(k.status)}">{statusLabel(k.status, 'key')}</span>
+									{#if k.status === 'revoked' && k.revokeReason}<div class="mt-1 max-w-36 truncate text-[11px] text-red-400">{k.revokeReason}</div>{/if}
+								</td>
+								<td class="td font-mono text-xs text-slate-400">{k.boundHwidMasked ?? '—'}</td>
+								<td class="td text-xs text-slate-500">{k.durationDays === 0 && !k.expiresAt ? 'Lifetime' : formatDay(k.expiresAt)}</td>
+								<td class="td text-xs text-slate-400">{formatDate(k.createdAt)}</td>
+								<td class="td">
+									<div class="flex flex-wrap justify-end gap-1.5">
 										{#if k.status === 'revoked'}
-											<button onclick={() => keyAction(k.keyHash, 'unrevoke')} class="rounded border border-emerald-500/40 px-2 py-1 text-xs text-emerald-300 hover:bg-emerald-500/10">Reativar</button>
+											<button type="button" onclick={() => keyAction(k.keyHash, 'unrevoke')} class="btn-success"><Icon name="check" size={13} /> Reativar</button>
 										{:else}
-											<button onclick={() => revoke(k)} class="rounded border border-red-500/40 px-2 py-1 text-xs text-red-300 hover:bg-red-500/10">Revogar</button>
+											<button type="button" onclick={() => revoke(k)} class="btn-danger">Revogar</button>
 											{#if k.hasBoundHwid}
-												<button onclick={() => resetHwid(k)} class="rounded border border-sky-500/40 px-2 py-1 text-xs text-sky-300 hover:bg-sky-500/10">Reset HWID</button>
+												<button type="button" onclick={() => resetHwid(k)} class="btn-xs"><Icon name="refresh" size={13} /> Reset HWID</button>
 											{/if}
-											<button onclick={() => setExpiry(k)} class="rounded border border-slate-600 px-2 py-1 text-xs text-slate-300 hover:bg-slate-800">Validade</button>
+											<button type="button" onclick={() => setExpiry(k)} class="btn-xs"><Icon name="calendar" size={13} /> Validade</button>
 										{/if}
-										<button onclick={() => removeKey(k)} class="rounded border border-slate-700 px-2 py-1 text-xs text-slate-400 hover:bg-slate-800">Excluir</button>
+										<button type="button" onclick={() => removeKey(k)} class="btn-xs text-slate-400"><Icon name="trash" size={13} /></button>
 									</div>
 								</td>
 							</tr>
 						{:else}
-							<tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">Nenhuma key encontrada.</td></tr>
+							<tr><td colspan="8" class="td py-10 text-center text-slate-400">Nenhuma key encontrada.</td></tr>
 						{/each}
 					{/if}
 				</tbody>

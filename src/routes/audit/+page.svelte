@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { callFn, formatDate } from '#lib/api';
+	import Icon from '#lib/components/Icon.svelte';
 
 	let logs = $state<any[]>([]);
 	let loading = $state(true);
@@ -22,51 +23,55 @@
 	onMount(load);
 </script>
 
-<div class="mx-auto max-w-7xl space-y-6">
-	<div class="flex items-center justify-between">
+<div class="page-wrap">
+	<div class="flex flex-wrap items-end justify-between gap-3">
 		<div>
-			<h1 class="text-2xl font-semibold">Auditoria</h1>
-			<p class="text-sm text-slate-400">Ações administrativas e de revendedores</p>
+			<h1 class="page-title">Auditoria</h1>
+			<p class="page-sub">Ações administrativas e de revendedores registradas no sistema.</p>
 		</div>
-		<button onclick={load} class="rounded-lg border border-slate-700 px-3 py-1.5 text-sm text-slate-300 hover:bg-slate-800">Atualizar</button>
+		<button type="button" onclick={load} class="btn-secondary" disabled={loading}>
+			<Icon name="refresh" size={16} class={loading ? 'animate-spin' : ''} /> Atualizar
+		</button>
 	</div>
 
 	{#if error}
-		<div class="rounded-lg border border-red-500/30 bg-red-950/40 px-4 py-3 text-sm text-red-200">{error}</div>
+		<div class="alert-error"><Icon name="alert" size={18} class="mt-0.5 shrink-0" /><span>{error}</span></div>
 	{/if}
 
-	<div class="rounded-xl border border-slate-800 bg-slate-900">
-		<div class="overflow-x-auto">
-			<table class="w-full text-left text-sm">
-				<thead class="text-xs uppercase text-slate-500">
+	<section class="card overflow-hidden">
+		<div class="table-wrap">
+			<table class="w-full text-left">
+				<thead class="bg-[#fbfaff]">
 					<tr>
-						<th class="px-4 py-2">Data</th>
-						<th class="px-4 py-2">Ator</th>
-						<th class="px-4 py-2">Papel</th>
-						<th class="px-4 py-2">Ação</th>
-						<th class="px-4 py-2">Alvo</th>
-						<th class="px-4 py-2">Detalhes</th>
+						<th class="th">Data</th>
+						<th class="th">Ator</th>
+						<th class="th">Papel</th>
+						<th class="th">Ação</th>
+						<th class="th">Alvo</th>
+						<th class="th">Detalhes</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#if loading}
-						<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Carregando…</td></tr>
+						<tr><td colspan="6" class="td py-8 text-center text-slate-400">Carregando auditoria…</td></tr>
 					{:else}
 						{#each logs as l}
-							<tr class="border-t border-slate-800/70 align-top">
-								<td class="px-4 py-2 text-slate-400">{formatDate(l.createdAt)}</td>
-								<td class="px-4 py-2 font-mono text-xs text-slate-400" title={l.actorUid}>{String(l.actorUid ?? '').slice(0, 10)}…</td>
-								<td class="px-4 py-2">{l.actorRole ?? '—'}</td>
-								<td class="px-4 py-2 font-mono text-xs text-violet-300">{l.action}</td>
-								<td class="px-4 py-2 text-slate-400">{l.targetType}: {String(l.targetId ?? '').slice(0, 16)}</td>
-								<td class="max-w-md break-all px-4 py-2 font-mono text-xs text-slate-500">{JSON.stringify(l.details ?? {})}</td>
+							<tr class="row align-top">
+								<td class="td whitespace-nowrap text-xs text-slate-400">{formatDate(l.createdAt)}</td>
+								<td class="td font-mono text-xs text-slate-400" title={l.actorUid}>{String(l.actorUid ?? '').slice(0, 10)}…</td>
+								<td class="td">
+									<span class="badge {l.actorRole === 'admin' ? 'border-violet-200 bg-violet-50 text-violet-700' : 'border-sky-200 bg-sky-50 text-sky-700'}">{l.actorRole ?? '—'}</span>
+								</td>
+								<td class="td font-mono text-xs font-bold text-violet-700">{l.action}</td>
+								<td class="td text-xs text-slate-500">{l.targetType}: {String(l.targetId ?? '').slice(0, 18)}</td>
+								<td class="td max-w-md break-all font-mono text-[11px] text-slate-400">{JSON.stringify(l.details ?? {})}</td>
 							</tr>
 						{:else}
-							<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Nenhum registro de auditoria.</td></tr>
+							<tr><td colspan="6" class="td py-10 text-center text-slate-400">Nenhum registro de auditoria.</td></tr>
 						{/each}
 					{/if}
 				</tbody>
 			</table>
 		</div>
-	</div>
+	</section>
 </div>
