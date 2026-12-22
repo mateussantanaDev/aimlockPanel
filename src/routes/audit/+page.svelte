@@ -41,7 +41,7 @@
 	<section class="card overflow-hidden">
 		<div class="table-wrap">
 			<table class="w-full text-left">
-				<thead class="bg-[#fbfaff]">
+				<thead class="bg-[#0f1218]">
 					<tr>
 						<th class="th">Data</th>
 						<th class="th">Ator</th>
@@ -60,9 +60,9 @@
 								<td class="td whitespace-nowrap text-xs text-slate-400">{formatDate(l.createdAt)}</td>
 								<td class="td font-mono text-xs text-slate-400" title={l.actorUid}>{String(l.actorUid ?? '').slice(0, 10)}…</td>
 								<td class="td">
-									<span class="badge {l.actorRole === 'admin' ? 'border-violet-200 bg-violet-50 text-violet-700' : 'border-sky-200 bg-sky-50 text-sky-700'}">{l.actorRole ?? '—'}</span>
+									<span class="badge {l.actorRole === 'admin' ? 'border-violet-200 bg-violet-50 text-violet-300' : 'border-sky-200 bg-sky-50 text-sky-700'}">{l.actorRole ?? '—'}</span>
 								</td>
-								<td class="td font-mono text-xs font-bold text-violet-700">{l.action}</td>
+								<td class="td font-mono text-xs font-bold text-violet-300">{l.action}</td>
 								<td class="td text-xs text-slate-500">{l.targetType}: {String(l.targetId ?? '').slice(0, 18)}</td>
 								<td class="td max-w-md break-all font-mono text-[11px] text-slate-400">{JSON.stringify(l.details ?? {})}</td>
 							</tr>

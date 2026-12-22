@@ -49,7 +49,7 @@
 	{/if}
 
 	<form onsubmit={changePassword} class="card space-y-4 p-6">
-		<div class="flex items-start gap-3 rounded-2xl bg-violet-50/70 p-3.5 text-xs leading-relaxed text-violet-700">
+		<div class="flex items-start gap-3 rounded-2xl bg-violet-50/70 p-3.5 text-xs leading-relaxed text-violet-300">
 			<Icon name="lock" size={16} class="mt-0.5 shrink-0" />
 			<span>Use uma senha forte com pelo menos 8 caracteres, letras e números. Ela é usada para acessar este painel.</span>
 		</div>

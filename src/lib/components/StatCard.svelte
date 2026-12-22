@@ -42,7 +42,7 @@
 			<div class="kpi-label">{label}</div>
 			<div
 				class="flex h-9 w-9 items-center justify-center rounded-full border {tone === 'soft'
-					? 'border-violet-100 bg-violet-50 text-violet-600'
+					? 'border-violet-100 bg-violet-50 text-violet-400'
 					: 'border-slate-100 bg-slate-50 text-slate-500'}"
 			>
 				<Icon name={icon} size={17} />
@@ -52,7 +52,7 @@
 		{#if subtitle}
 			<div class="kpi-sub flex items-center gap-1.5">
 				{#if badge}
-					<span class="rounded-full bg-violet-50 px-2 py-0.5 font-bold text-violet-600">{badge}</span>
+					<span class="rounded-full bg-violet-50 px-2 py-0.5 font-bold text-violet-400">{badge}</span>
 				{/if}
 				{subtitle}
 			</div>

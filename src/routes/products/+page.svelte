@@ -131,11 +131,11 @@
 
 	{#if loading}
 		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-			{#each Array(3) as _}<div class="h-56 animate-pulse rounded-[26px] bg-white/70"></div>{/each}
+			{#each Array(3) as _}<div class="h-56 animate-pulse rounded-[26px] bg-white/[0.04]"></div>{/each}
 		</div>
 	{:else if !products.length}
 		<div class="card flex flex-col items-center justify-center gap-3 p-12 text-center">
-			<div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600"><Icon name="package" size={26} /></div>
+			<div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-400"><Icon name="package" size={26} /></div>
 			<div>
 				<h2 class="text-base font-extrabold text-slate-900">Nenhum produto cadastrado</h2>
 				<p class="mt-1 text-sm text-slate-400">Cadastre os planos de key com valor e desconto de revendedor.</p>
@@ -148,13 +148,13 @@
 				<article class="card flex flex-col p-5">
 					<div class="flex items-start justify-between gap-3">
 						<div class="flex items-center gap-3">
-							<div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-[#3b0f7a] text-white">
+							<div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-[#250a4d] text-white">
 								<Icon name="package" size={20} />
 							</div>
 							<div>
 								<h2 class="text-base font-extrabold leading-tight tracking-tight text-slate-900">{p.name}</h2>
 								<div class="mt-0.5 flex items-center gap-2 text-[11px] font-semibold text-slate-400">
-									<span class="rounded-full bg-violet-50 px-2 py-0.5 font-mono uppercase text-violet-600">{p.sku}</span>
+									<span class="rounded-full bg-violet-50 px-2 py-0.5 font-mono uppercase text-violet-400">{p.sku}</span>
 									<span>{durationLabel(p.durationDays)}</span>
 								</div>
 							</div>
@@ -169,13 +169,13 @@
 					{/if}
 
 					<div class="mt-4 grid grid-cols-2 gap-3">
-						<div class="rounded-2xl bg-[#fbfaff] p-3.5">
+						<div class="rounded-2xl bg-[#0f1218] p-3.5">
 							<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Preço de venda</div>
 							<div class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">{formatMoney(p.price)}</div>
 						</div>
 						<div class="rounded-2xl bg-violet-50/80 p-3.5">
 							<div class="text-[10px] font-bold uppercase tracking-wide text-violet-500">Preço revendedor</div>
-							<div class="mt-1 text-xl font-extrabold tracking-tight text-violet-700">{formatMoney(p.resellerPrice)}</div>
+							<div class="mt-1 text-xl font-extrabold tracking-tight text-violet-300">{formatMoney(p.resellerPrice)}</div>
 						</div>
 					</div>
 
@@ -231,7 +231,7 @@
 			</label>
 			<div class="rounded-2xl bg-violet-50/80 p-3.5">
 				<div class="text-[10px] font-bold uppercase tracking-wide text-violet-500">Preço final do revendedor</div>
-				<div class="mt-1 text-xl font-extrabold tracking-tight text-violet-700">{formatMoney(previewResellerPrice)}</div>
+				<div class="mt-1 text-xl font-extrabold tracking-tight text-violet-300">{formatMoney(previewResellerPrice)}</div>
 				<div class="mt-0.5 text-[11px] text-violet-500">Desconto de {formatPercent(Number(form.resellerDiscountPercent) || 0)} sobre {formatMoney(Number(form.price) || 0)}</div>
 			</div>
 			<label class="block sm:col-span-2">
@@ -239,7 +239,7 @@
 				<textarea rows="2" bind:value={form.description} maxlength="300" class="textarea" placeholder="Detalhes do plano"></textarea>
 			</label>
 		</div>
-		<label class="flex items-center gap-2.5 rounded-xl border border-violet-100 bg-[#faf9ff] px-3.5 py-3 text-sm font-semibold text-slate-700">
+		<label class="flex items-center gap-2.5 rounded-xl border border-violet-100 bg-[#0f1218] px-3.5 py-3 text-sm font-semibold text-slate-700">
 			<input type="checkbox" bind:checked={form.active} class="h-4 w-4 accent-violet-600" />
 			Produto ativo (disponível para compra e venda)
 		</label>

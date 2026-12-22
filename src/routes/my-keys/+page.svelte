@@ -284,7 +284,7 @@
 
 	{#if loading && !dash}
 		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-			{#each Array(4) as _}<div class="h-32 animate-pulse rounded-[26px] bg-white/70"></div>{/each}
+			{#each Array(4) as _}<div class="h-32 animate-pulse rounded-[26px] bg-white/[0.04]"></div>{/each}
 		</div>
 	{:else if dash}
 		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -315,7 +315,7 @@
 								-{formatPercent(p.effectiveDiscountPercent)}
 							</div>
 							<div class="flex items-center gap-3 pr-16">
-								<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-[#3b0f7a] text-white">
+								<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-[#250a4d] text-white">
 									<Icon name="key" size={20} />
 								</div>
 								<div>
@@ -327,7 +327,7 @@
 							</div>
 							{#if p.description}<p class="mt-3 text-xs leading-relaxed text-slate-500">{p.description}</p>{/if}
 							<div class="mt-4 flex items-end gap-2">
-								<div class="text-2xl font-extrabold tracking-tight text-[#2e1065]">{formatMoney(p.resellerPrice)}</div>
+								<div class="text-2xl font-extrabold tracking-tight text-[#f0e9ff]">{formatMoney(p.resellerPrice)}</div>
 								<div class="pb-0.5 text-xs font-semibold text-slate-400 line-through">{formatMoney(p.listPrice)}</div>
 							</div>
 							<div class="mt-1 text-[11px] font-semibold text-emerald-600">Você economiza {formatMoney(p.savings)} por key</div>
@@ -353,7 +353,7 @@
 			</div>
 			<div class="table-wrap">
 				<table class="w-full text-left">
-					<thead class="bg-[#fbfaff]">
+					<thead class="bg-[#0f1218]">
 						<tr>
 							<th class="th">Pedido</th>
 							<th class="th">Produto</th>
@@ -368,7 +368,7 @@
 						{#each orders as o}
 							<tr class="row">
 								<td class="td">
-									<button type="button" onclick={() => openOrder(o)} class="font-extrabold text-violet-700 hover:underline">#{o.number}</button>
+									<button type="button" onclick={() => openOrder(o)} class="font-extrabold text-violet-300 hover:underline">#{o.number}</button>
 									<div class="font-mono text-[10px] text-slate-400">{o.pixTxid || '—'}</div>
 								</td>
 								<td class="td">
@@ -427,7 +427,7 @@
 			</div>
 			<div class="table-wrap">
 				<table class="w-full text-left">
-					<thead class="bg-[#fbfaff]">
+					<thead class="bg-[#0f1218]">
 						<tr>
 							<th class="th">Key</th>
 							<th class="th">Produto</th>
@@ -517,8 +517,8 @@
 					<span>-{formatMoney(buySavings)}</span>
 				</div>
 				<div class="mt-2 flex items-end justify-between border-t border-violet-100 pt-2.5">
-					<span class="text-sm font-bold text-violet-800">Total no PIX</span>
-					<span class="text-2xl font-extrabold tracking-tight text-[#2e1065]">{formatMoney(buyTotal)}</span>
+					<span class="text-sm font-bold text-violet-300">Total no PIX</span>
+					<span class="text-2xl font-extrabold tracking-tight text-[#f0e9ff]">{formatMoney(buyTotal)}</span>
 				</div>
 			</div>
 			<p class="text-[11px] leading-relaxed text-slate-400">
@@ -570,7 +570,7 @@
 					</div>
 					<div class="max-h-64 space-y-1.5 overflow-y-auto">
 						{#each activeOrder.keys ?? [] as k}
-							<div class="flex items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-white px-3 py-2">
+							<div class="flex items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-[#0d1016] px-3 py-2">
 								<span class="select-all break-all font-mono text-xs text-slate-700">{k.key}</span>
 								<button type="button" onclick={() => copyKey(k.key)} class="btn-xs shrink-0">
 									<Icon name={copiedKey === k.key ? 'check' : 'copy'} size={13} /> {copiedKey === k.key ? 'Copiado' : 'Copiar'}
@@ -584,7 +584,7 @@
 					Pedido cancelado em {formatDate(activeOrder.cancelledAt)}{#if activeOrder.cancelReason} · {activeOrder.cancelReason}{/if}
 				</div>
 			{/if}
-			{#if activeOrder.notes}<div class="rounded-2xl bg-[#fbfaff] p-3.5 text-xs text-slate-500"><span class="font-bold text-slate-600">Observação:</span> {activeOrder.notes}</div>{/if}
+			{#if activeOrder.notes}<div class="rounded-2xl bg-[#0f1218] p-3.5 text-xs text-slate-500"><span class="font-bold text-slate-600">Observação:</span> {activeOrder.notes}</div>{/if}
 		</div>
 	{/if}
 </Modal>
@@ -623,7 +623,7 @@
 				<input type="text" bind:value={saleForm.notes} maxlength="300" placeholder="Detalhes da venda" class="input" />
 			</label>
 		</div>
-		<div class="rounded-2xl bg-violet-50/70 p-3.5 text-xs text-violet-700">
+		<div class="rounded-2xl bg-violet-50/70 p-3.5 text-xs text-violet-300">
 			O cliente será criado em <strong>Meus Clientes</strong> e a venda aparecerá em <strong>Minhas Vendas</strong> com o status escolhido. Você poderá marcar como recebida depois.
 		</div>
 		<div class="flex justify-end gap-2">

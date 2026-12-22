@@ -28,14 +28,14 @@
 
 {#if open}
 	<div
-		class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#1e1038]/45 p-4 backdrop-blur-sm sm:items-center"
+		class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm sm:items-center"
 		role="presentation"
 		onclick={(e) => {
 			if (e.target === e.currentTarget) onclose();
 		}}
 	>
 		<div
-			class="my-6 w-full {widths[size] ?? widths.md} rounded-[28px] border border-white bg-white p-5 shadow-[0_40px_90px_-30px_rgba(46,16,101,0.55)] sm:p-6"
+			class="my-6 w-full {widths[size] ?? widths.md} rounded-[28px] border border-white/10 bg-[#0d1016] p-5 shadow-[0_40px_90px_-30px_rgba(46,16,101,0.55)] sm:p-6"
 			role="dialog"
 			aria-modal="true"
 			aria-label={title}
@@ -49,7 +49,7 @@
 				<button
 					type="button"
 					onclick={onclose}
-					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-100 text-slate-500 transition hover:bg-violet-50 hover:text-violet-700"
+					class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-violet-100 text-slate-500 transition hover:bg-violet-50 hover:text-violet-300"
 					aria-label="Fechar"
 				>
 					<Icon name="x" size={18} />

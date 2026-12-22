@@ -213,7 +213,7 @@
 		</div>
 		<div class="table-wrap">
 			<table class="w-full text-left">
-				<thead class="bg-[#fbfaff]">
+				<thead class="bg-[#0f1218]">
 					<tr>
 						<th class="th">Venda</th>
 						<th class="th">Cliente</th>
@@ -233,7 +233,7 @@
 						{#each sales as s}
 							<tr class="row">
 								<td class="td">
-									<button type="button" onclick={() => { detail = s; detailOpen = true; }} class="font-extrabold text-violet-700 hover:underline">#{s.number}</button>
+									<button type="button" onclick={() => { detail = s; detailOpen = true; }} class="font-extrabold text-violet-300 hover:underline">#{s.number}</button>
 									<div class="text-[11px] text-slate-400">{formatDate(s.createdAt)}</div>
 								</td>
 								<td class="td">
@@ -279,11 +279,11 @@
 				{#if detail.paidAt}<span class="text-xs text-emerald-600">Recebida em {formatDate(detail.paidAt)}</span>{/if}
 			</div>
 			<div class="grid gap-3 sm:grid-cols-3">
-				<div class="rounded-2xl bg-[#fbfaff] p-3.5">
+				<div class="rounded-2xl bg-[#0f1218] p-3.5">
 					<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Valor cobrado</div>
 					<div class="mt-1 text-lg font-extrabold text-slate-900">{formatMoney(detail.amount)}</div>
 				</div>
-				<div class="rounded-2xl bg-[#fbfaff] p-3.5">
+				<div class="rounded-2xl bg-[#0f1218] p-3.5">
 					<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Seu custo</div>
 					<div class="mt-1 text-lg font-extrabold text-slate-700">{formatMoney(detail.cost)}</div>
 				</div>
@@ -327,7 +327,7 @@
 				</select>
 			</label>
 			{#if selectedKey}
-				<div class="rounded-2xl bg-violet-50/70 px-3.5 py-2.5 text-xs text-violet-700">
+				<div class="rounded-2xl bg-violet-50/70 px-3.5 py-2.5 text-xs text-violet-300">
 					Produto: <strong>{selectedKey.productName || selectedKey.sku}</strong> · {selectedKey.durationDays === 0 ? 'Lifetime' : `${selectedKey.durationDays} dia(s)`}
 				</div>
 			{/if}

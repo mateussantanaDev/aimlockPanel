@@ -178,7 +178,7 @@
 
 	<section class="card p-5">
 		<div class="mb-4 flex items-start gap-3">
-			<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-600"><Icon name="key" size={19} /></div>
+			<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-400"><Icon name="key" size={19} /></div>
 			<div>
 				<h2 class="text-base font-extrabold tracking-tight text-slate-900">Gerar keys</h2>
 				<p class="mt-0.5 text-xs text-slate-400">Escolha o produto cadastrado. Opcionalmente vincule a um revendedor ou cliente.</p>
@@ -234,15 +234,15 @@
 		{#if generated.length}
 			<div class="mt-5 rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
 				<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-					<div class="text-sm font-extrabold text-violet-800">Keys geradas — copie agora</div>
+					<div class="text-sm font-extrabold text-violet-300">Keys geradas — copie agora</div>
 					<div class="flex gap-2">
 						<button type="button" onclick={copyKeys} class="btn-xs"><Icon name="copy" size={13} /> Copiar todas</button>
 						<button type="button" onclick={exportCsv} class="btn-xs"><Icon name="download" size={13} /> Baixar CSV</button>
 					</div>
 				</div>
-				<div class="max-h-52 space-y-1.5 overflow-auto rounded-xl border border-violet-100 bg-white p-3">
+				<div class="max-h-52 space-y-1.5 overflow-auto rounded-xl border border-violet-100 bg-[#0d1016] p-3">
 					{#each generated as g}
-						<div class="select-all font-mono text-xs text-violet-800">{g.key}</div>
+						<div class="select-all font-mono text-xs text-violet-300">{g.key}</div>
 					{/each}
 				</div>
 			</div>
@@ -285,7 +285,7 @@
 		</div>
 		<div class="table-wrap">
 			<table class="w-full text-left">
-				<thead class="bg-[#fbfaff]">
+				<thead class="bg-[#0f1218]">
 					<tr>
 						<th class="th">Key</th>
 						<th class="th">Produto</th>
@@ -313,7 +313,7 @@
 								</td>
 								<td class="td">
 									{#if k.resellerId}
-										<span class="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-700">{k.resellerName || 'Revendedor'}</span>
+										<span class="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-300">{k.resellerName || 'Revendedor'}</span>
 									{:else}
 										<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">Admin</span>
 									{/if}

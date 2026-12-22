@@ -136,7 +136,7 @@
 
 		<div class="table-wrap">
 			<table class="w-full text-left">
-				<thead class="bg-[#fbfaff]">
+				<thead class="bg-[#0f1218]">
 					<tr>
 						<th class="th">Cliente</th>
 						<th class="th">Vendedor</th>
@@ -161,7 +161,7 @@
 								</td>
 								<td class="td">
 									{#if c.resellerId}
-										<span class="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-bold text-violet-700">{c.ownerName || 'Revendedor'}</span>
+										<span class="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-bold text-violet-300">{c.ownerName || 'Revendedor'}</span>
 									{:else}
 										<span class="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-500">Admin</span>
 									{/if}

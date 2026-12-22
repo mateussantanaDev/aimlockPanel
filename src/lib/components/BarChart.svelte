@@ -30,7 +30,7 @@
 			<div class="relative flex w-full max-w-[54px] flex-1 items-end justify-center">
 				<div
 					class="absolute inset-x-0 bottom-0 top-0 rounded-full opacity-60"
-					style="background-image: repeating-linear-gradient(135deg, #ede9fe 0px, #ede9fe 4px, transparent 4px, transparent 9px);"
+					style="background-image: repeating-linear-gradient(135deg, #1f2330 0px, #1f2330 4px, transparent 4px, transparent 9px);"
 				></div>
 				<div
 					class="relative w-full max-w-[34px] rounded-full bg-gradient-to-t from-violet-700 via-violet-500 to-violet-300 transition-all duration-500"
@@ -38,7 +38,7 @@
 					title="{d.label}: {fmt(Number(d.value) || 0)}"
 				>
 					<span
-						class="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#2e1065] px-2 py-1 text-[10px] font-bold text-white shadow-lg group-hover:block"
+						class="pointer-events-none absolute -top-9 left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#241a35] px-2 py-1 text-[10px] font-bold text-white shadow-lg group-hover:block"
 					>
 						{fmt(Number(d.value) || 0)}
 					</span>

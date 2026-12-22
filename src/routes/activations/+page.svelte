@@ -41,7 +41,7 @@
 	<section class="card overflow-hidden">
 		<div class="table-wrap">
 			<table class="w-full text-left">
-				<thead class="bg-[#fbfaff]">
+				<thead class="bg-[#0f1218]">
 					<tr>
 						<th class="th">Data</th>
 						<th class="th">Key Hash</th>

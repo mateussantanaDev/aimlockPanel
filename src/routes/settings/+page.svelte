@@ -91,11 +91,11 @@
 		<form onsubmit={save} class="space-y-5">
 			<section class="card p-6">
 				<div class="mb-4 flex items-start gap-3">
-					<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-600"><Icon name="qr" size={19} /></div>
+					<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-400"><Icon name="qr" size={19} /></div>
 					<div>
 						<h2 class="text-base font-extrabold tracking-tight text-slate-900">PIX de recebimento (cobrança dos revendedores)</h2>
 						<p class="mt-0.5 text-xs text-slate-400">
-							Usamos a chave para gerar um BR Code PIX estático com o valor exato de cada pedido (já com o desconto do revendedor). O pagamento é confirmado manualmente na tela <a href="/orders" class="font-bold text-violet-600 hover:underline">Pedidos PIX</a>.
+							Usamos a chave para gerar um BR Code PIX estático com o valor exato de cada pedido (já com o desconto do revendedor). O pagamento é confirmado manualmente na tela <a href="/orders" class="font-bold text-violet-400 hover:underline">Pedidos PIX</a>.
 						</p>
 					</div>
 				</div>
@@ -131,14 +131,14 @@
 
 			<section class="card p-6">
 				<div class="mb-4 flex items-start gap-3">
-					<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-600"><Icon name="settings" size={19} /></div>
+					<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-400"><Icon name="settings" size={19} /></div>
 					<div>
 						<h2 class="text-base font-extrabold tracking-tight text-slate-900">Sistema e loader</h2>
 						<p class="mt-0.5 text-xs text-slate-400">Controle de manutenção e versão mínima exigida pelo loader.</p>
 					</div>
 				</div>
 				<div class="space-y-4">
-					<label class="flex items-center gap-3 rounded-2xl border border-violet-100 bg-[#faf9ff] px-4 py-3.5 text-sm font-semibold text-slate-700">
+					<label class="flex items-center gap-3 rounded-2xl border border-violet-100 bg-[#0f1218] px-4 py-3.5 text-sm font-semibold text-slate-700">
 						<input type="checkbox" bind:checked={maintenanceMode} class="h-4 w-4 accent-violet-600" />
 						Modo manutenção (bloqueia novas ativações)
 					</label>
@@ -151,7 +151,7 @@
 						<textarea rows="3" bind:value={message} maxlength="500" class="textarea" placeholder="Mensagem exibida/registrada durante manutenção"></textarea>
 					</label>
 					<div class="text-xs text-slate-400">
-						Release atual: <span class="font-bold text-violet-600">{currentRelease || 'nenhuma'}</span> — alterada na página <a href="/releases" class="font-bold text-violet-600 hover:underline">Releases</a>.
+						Release atual: <span class="font-bold text-violet-400">{currentRelease || 'nenhuma'}</span> — alterada na página <a href="/releases" class="font-bold text-violet-400 hover:underline">Releases</a>.
 						{#if updatedAt} · atualizado em {formatDate(updatedAt)}{/if}
 					</div>
 				</div>

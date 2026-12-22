@@ -76,12 +76,12 @@
 	{#if loading && !adminData && !resellerData}
 		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 			{#each Array(4) as _}
-				<div class="h-36 animate-pulse rounded-[26px] bg-white/70"></div>
+				<div class="h-36 animate-pulse rounded-[26px] bg-white/[0.04]"></div>
 			{/each}
 		</div>
 		<div class="grid gap-4 xl:grid-cols-3">
-			<div class="h-80 animate-pulse rounded-[26px] bg-white/70 xl:col-span-2"></div>
-			<div class="h-80 animate-pulse rounded-[26px] bg-white/70"></div>
+			<div class="h-80 animate-pulse rounded-[26px] bg-white/[0.04] xl:col-span-2"></div>
+			<div class="h-80 animate-pulse rounded-[26px] bg-white/[0.04]"></div>
 		</div>
 	{:else if authState.role === 'admin' && adminData}
 		{#if !adminData.pixConfigured}
@@ -135,7 +135,7 @@
 					</div>
 					<div class="rounded-xl bg-violet-50 px-3 py-2 text-right">
 						<div class="text-[10px] font-bold uppercase tracking-wide text-violet-500">No período</div>
-						<div class="text-sm font-extrabold text-[#2e1065]">
+						<div class="text-sm font-extrabold text-[#f0e9ff]">
 							{formatMoney(adminData.chart.reduce((a: number, b: any) => a + b.value, 0))}
 						</div>
 					</div>
@@ -167,7 +167,7 @@
 						<h2 class="text-base font-extrabold tracking-tight text-slate-900">Saúde das keys</h2>
 						<p class="mt-0.5 text-xs text-slate-400">Distribuição por status</p>
 					</div>
-					<a href="/keys" class="text-xs font-bold text-violet-600 hover:text-violet-800">Ver todas →</a>
+					<a href="/keys" class="text-xs font-bold text-violet-400 hover:text-violet-300">Ver todas →</a>
 				</div>
 				<div class="flex flex-1 flex-col items-center justify-center gap-3 py-2">
 					<Donut percent={adminActivePercent} label="{adminActivePercent}%" sub="keys ativas" size={156} />
@@ -177,8 +177,8 @@
 							<span class="font-extrabold text-emerald-800">{adminData.keys.active}</span>
 						</div>
 						<div class="flex items-center justify-between rounded-xl bg-violet-50 px-3 py-2">
-							<span class="font-semibold text-violet-700">Não usadas</span>
-							<span class="font-extrabold text-violet-800">{adminData.keys.unused}</span>
+							<span class="font-semibold text-violet-300">Não usadas</span>
+							<span class="font-extrabold text-violet-300">{adminData.keys.unused}</span>
 						</div>
 						<div class="flex items-center justify-between rounded-xl bg-orange-50 px-3 py-2">
 							<span class="font-semibold text-orange-700">Expiradas</span>
@@ -228,12 +228,12 @@
 			<section class="card p-5">
 				<div class="mb-4 flex items-center justify-between">
 					<h2 class="text-base font-extrabold tracking-tight text-slate-900">Pedidos PIX recentes</h2>
-					<a href="/orders" class="text-xs font-bold text-violet-600 hover:text-violet-800">Gerenciar →</a>
+					<a href="/orders" class="text-xs font-bold text-violet-400 hover:text-violet-300">Gerenciar →</a>
 				</div>
 				<div class="space-y-2.5">
 					{#each adminData.recentOrders as o}
-						<a href="/orders?search={o.number}" class="flex items-center gap-3 rounded-2xl border border-violet-50 bg-[#fcfbff] px-3.5 py-3 transition hover:border-violet-200 hover:bg-violet-50/50">
-							<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+						<a href="/orders?search={o.number}" class="flex items-center gap-3 rounded-2xl border border-violet-50 bg-[#11151d] px-3.5 py-3 transition hover:border-violet-200 hover:bg-violet-50/50">
+							<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-300">
 								<Icon name="qr" size={17} />
 							</div>
 							<div class="min-w-0 flex-1">
@@ -256,12 +256,12 @@
 			<section class="card p-5">
 				<div class="mb-4 flex items-center justify-between">
 					<h2 class="text-base font-extrabold tracking-tight text-slate-900">Top revendedores</h2>
-					<a href="/resellers" class="text-xs font-bold text-violet-600 hover:text-violet-800">Ver todos →</a>
+					<a href="/resellers" class="text-xs font-bold text-violet-400 hover:text-violet-300">Ver todos →</a>
 				</div>
 				<div class="space-y-2.5">
 					{#each adminData.topResellers as r, i}
-						<div class="flex items-center gap-3 rounded-2xl border border-violet-50 bg-[#fcfbff] px-3.5 py-3">
-							<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {i === 0 ? 'bg-violet-600 text-white' : 'bg-violet-100 text-violet-700'} text-xs font-extrabold">
+						<div class="flex items-center gap-3 rounded-2xl border border-violet-50 bg-[#11151d] px-3.5 py-3">
+							<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {i === 0 ? 'bg-violet-600 text-white' : 'bg-violet-100 text-violet-300'} text-xs font-extrabold">
 								{i + 1}
 							</div>
 							<div class="min-w-0 flex-1">
@@ -271,7 +271,7 @@
 								</div>
 							</div>
 							<div class="text-right">
-								<div class="text-sm font-extrabold text-violet-700">{formatMoney(r.ordersRevenue)}</div>
+								<div class="text-sm font-extrabold text-violet-300">{formatMoney(r.ordersRevenue)}</div>
 								{#if r.receivables > 0}
 									<div class="text-[10px] font-semibold text-amber-600">a receber {formatMoney(r.receivables)}</div>
 								{/if}
@@ -288,11 +288,11 @@
 			<section class="card p-5">
 				<div class="mb-4 flex items-center justify-between">
 					<h2 class="text-base font-extrabold tracking-tight text-slate-900">Ativações recentes</h2>
-					<a href="/activations" class="text-xs font-bold text-violet-600 hover:text-violet-800">Ver logs →</a>
+					<a href="/activations" class="text-xs font-bold text-violet-400 hover:text-violet-300">Ver logs →</a>
 				</div>
 				<div class="space-y-2.5">
 					{#each adminData.recentActivations as a}
-						<div class="flex items-center gap-3 rounded-2xl border border-violet-50 bg-[#fcfbff] px-3.5 py-3">
+						<div class="flex items-center gap-3 rounded-2xl border border-violet-50 bg-[#11151d] px-3.5 py-3">
 							<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {a.result === 'ok' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
 								<Icon name={a.result === 'ok' ? 'checkCircle' : 'alert'} size={17} />
 							</div>
@@ -320,11 +320,11 @@
 					<h2 class="text-base font-extrabold tracking-tight text-slate-900">Vendas recentes</h2>
 					<p class="mt-0.5 text-xs text-slate-400">Vendas diretas e dos seus revendedores</p>
 				</div>
-				<a href="/sales" class="text-xs font-bold text-violet-600 hover:text-violet-800">Ver todas →</a>
+				<a href="/sales" class="text-xs font-bold text-violet-400 hover:text-violet-300">Ver todas →</a>
 			</div>
 			<div class="table-wrap">
 				<table class="w-full text-left">
-					<thead class="bg-[#fbfaff]">
+					<thead class="bg-[#0f1218]">
 						<tr>
 							<th class="th">Venda</th>
 							<th class="th">Cliente</th>
@@ -350,7 +350,7 @@
 									<div class="font-mono text-[11px] text-slate-400">••••-{s.keyHint}</div>
 								</td>
 								<td class="td">
-									<span class="rounded-full {s.sellerRole === 'admin' ? 'bg-violet-50 text-violet-700' : 'bg-slate-100 text-slate-600'} px-2.5 py-1 text-[11px] font-bold">
+									<span class="rounded-full {s.sellerRole === 'admin' ? 'bg-violet-50 text-violet-300' : 'bg-slate-100 text-slate-600'} px-2.5 py-1 text-[11px] font-bold">
 										{s.sellerName}
 									</span>
 								</td>
@@ -412,7 +412,7 @@
 					</div>
 					<div class="rounded-xl bg-violet-50 px-3 py-2 text-right">
 						<div class="text-[10px] font-bold uppercase tracking-wide text-violet-500">No período</div>
-						<div class="text-sm font-extrabold text-[#2e1065]">
+						<div class="text-sm font-extrabold text-[#f0e9ff]">
 							{formatMoney(resellerData.chart.reduce((a: number, b: any) => a + b.value, 0))}
 						</div>
 					</div>
@@ -444,7 +444,7 @@
 						<h2 class="text-base font-extrabold tracking-tight text-slate-900">Suas keys</h2>
 						<p class="mt-0.5 text-xs text-slate-400">Status da sua carteira</p>
 					</div>
-					<a href="/my-keys" class="text-xs font-bold text-violet-600 hover:text-violet-800">Comprar →</a>
+					<a href="/my-keys" class="text-xs font-bold text-violet-400 hover:text-violet-300">Comprar →</a>
 				</div>
 				<div class="flex flex-1 flex-col items-center justify-center gap-3 py-2">
 					<Donut percent={resellerActivePercent} label="{resellerActivePercent}%" sub="keys ativas" size={156} />
@@ -454,8 +454,8 @@
 							<span class="font-extrabold text-emerald-800">{resellerData.counts.active}</span>
 						</div>
 						<div class="flex items-center justify-between rounded-xl bg-violet-50 px-3 py-2">
-							<span class="font-semibold text-violet-700">Disponíveis</span>
-							<span class="font-extrabold text-violet-800">{resellerData.counts.available}</span>
+							<span class="font-semibold text-violet-300">Disponíveis</span>
+							<span class="font-extrabold text-violet-300">{resellerData.counts.available}</span>
 						</div>
 						<div class="flex items-center justify-between rounded-xl bg-sky-50 px-3 py-2">
 							<span class="font-semibold text-sky-700">Vendidas</span>
@@ -508,11 +508,11 @@
 						<h2 class="text-base font-extrabold tracking-tight text-slate-900">Vendas recentes</h2>
 						<p class="mt-0.5 text-xs text-slate-400">Últimas vendas registradas por você</p>
 					</div>
-					<a href="/my-sales" class="text-xs font-bold text-violet-600 hover:text-violet-800">Ver todas →</a>
+					<a href="/my-sales" class="text-xs font-bold text-violet-400 hover:text-violet-300">Ver todas →</a>
 				</div>
 				<div class="table-wrap">
 					<table class="w-full text-left">
-						<thead class="bg-[#fbfaff]">
+						<thead class="bg-[#0f1218]">
 							<tr>
 								<th class="th">Venda</th>
 								<th class="th">Cliente</th>
@@ -547,12 +547,12 @@
 			<section class="card p-5">
 				<div class="mb-4 flex items-center justify-between">
 					<h2 class="text-base font-extrabold tracking-tight text-slate-900">Meus pedidos PIX</h2>
-					<a href="/my-keys" class="text-xs font-bold text-violet-600 hover:text-violet-800">Comprar →</a>
+					<a href="/my-keys" class="text-xs font-bold text-violet-400 hover:text-violet-300">Comprar →</a>
 				</div>
 				<div class="space-y-2.5">
 					{#each resellerData.recentOrders as o}
-						<a href="/my-keys?order={o.id}" class="flex items-center gap-3 rounded-2xl border border-violet-50 bg-[#fcfbff] px-3.5 py-3 transition hover:border-violet-200 hover:bg-violet-50/50">
-							<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
+						<a href="/my-keys?order={o.id}" class="flex items-center gap-3 rounded-2xl border border-violet-50 bg-[#11151d] px-3.5 py-3 transition hover:border-violet-200 hover:bg-violet-50/50">
+							<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-300">
 								<Icon name="qr" size={17} />
 							</div>
 							<div class="min-w-0 flex-1">
@@ -570,7 +570,7 @@
 						</div>
 					{/each}
 				</div>
-				<div class="mt-4 rounded-2xl bg-violet-50/70 p-3.5 text-xs leading-relaxed text-violet-700">
+				<div class="mt-4 rounded-2xl bg-violet-50/70 p-3.5 text-xs leading-relaxed text-violet-300">
 					<strong>Como funciona:</strong> escolha o produto e a quantidade; geramos um PIX na hora com o seu preço de revendedor. Após o pagamento confirmado, as keys ficam disponíveis para você vender aos seus clientes.
 				</div>
 			</section>

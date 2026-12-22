@@ -108,7 +108,7 @@
 </svelte:head>
 
 {#if authState.loading}
-	<div class="flex min-h-screen items-center justify-center bg-[#f4f2fb] text-slate-500">
+	<div class="flex min-h-screen items-center justify-center bg-[#080A0C] text-slate-500">
 		<div class="flex flex-col items-center gap-3">
 			<div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-lg">
 				<Icon name="shield" size={22} />
@@ -117,10 +117,10 @@
 		</div>
 	</div>
 {:else if !authState.user}
-	<main class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f4f2fb] p-4 sm:p-8">
+	<main class="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#080A0C] p-4 sm:p-8">
 		<div class="pointer-events-none absolute -left-24 top-10 h-80 w-80 rounded-full bg-violet-300/35 blur-3xl"></div>
 		<div class="pointer-events-none absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-fuchsia-300/30 blur-3xl"></div>
-		<div class="relative grid w-full max-w-5xl overflow-hidden rounded-[32px] border border-white bg-white shadow-[0_40px_90px_-40px_rgba(76,29,149,0.5)] lg:grid-cols-[1.05fr_0.95fr]">
+		<div class="relative grid w-full max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-[#0d1016] shadow-[0_40px_90px_-40px_rgba(76,29,149,0.5)] lg:grid-cols-[1.05fr_0.95fr]">
 			<section class="card-dark relative hidden flex-col justify-between overflow-hidden rounded-none p-10 lg:flex">
 				<div class="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full bg-white/10 blur-3xl"></div>
 				<div class="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-fuchsia-400/20 blur-3xl"></div>
@@ -143,15 +143,15 @@
 				</div>
 				<div class="relative mt-10 grid gap-3">
 					<div class="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
-						<Icon name="qr" size={18} class="text-violet-200" />
+						<Icon name="qr" size={18} class="text-violet-300" />
 						<span class="text-sm font-medium text-white/90">PIX gerado na hora com o valor do revendedor</span>
 					</div>
 					<div class="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
-						<Icon name="chart" size={18} class="text-violet-200" />
+						<Icon name="chart" size={18} class="text-violet-300" />
 						<span class="text-sm font-medium text-white/90">Métricas de keys, clientes e valores a receber</span>
 					</div>
 					<div class="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
-						<Icon name="users" size={18} class="text-violet-200" />
+						<Icon name="users" size={18} class="text-violet-300" />
 						<span class="text-sm font-medium text-white/90">Portal exclusivo para cada revendedor</span>
 					</div>
 				</div>
@@ -214,9 +214,9 @@
 	</main>
 {:else}
 	<div class="flex min-h-screen gap-4 p-3 lg:p-4">
-		<aside class="sticky top-4 hidden h-[calc(100vh-2rem)] w-[248px] shrink-0 flex-col rounded-[28px] border border-white bg-white p-4 shadow-[0_20px_50px_-32px_rgba(76,29,149,0.4)] lg:flex">
+		<aside class="sticky top-4 hidden h-[calc(100vh-2rem)] w-[248px] shrink-0 flex-col rounded-[28px] border border-white/10 bg-[#0d1016] p-4 shadow-[0_20px_50px_-32px_rgba(76,29,149,0.4)] lg:flex">
 			<div class="flex items-center gap-3 px-2 pb-5 pt-1">
-				<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-[#3b0f7a] text-white shadow-[0_12px_20px_-10px_rgba(124,58,237,0.9)]">
+				<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-[#250a4d] text-white shadow-[0_12px_20px_-10px_rgba(124,58,237,0.9)]">
 					<Icon name="shield" size={20} />
 				</div>
 				<div class="min-w-0">
@@ -247,7 +247,7 @@
 			<div class="card-dark mt-4 overflow-hidden p-4">
 				<div class="pointer-events-none absolute"></div>
 				<div class="flex items-center gap-2 text-xs font-bold text-white">
-					<Icon name="sparkles" size={15} class="text-violet-200" />
+					<Icon name="sparkles" size={15} class="text-violet-300" />
 					{ authState.role === 'admin' ? 'Visão administrativa' : 'Portal do revendedor' }
 				</div>
 				<p class="mt-1.5 text-[11px] leading-relaxed text-white/70">
@@ -259,7 +259,7 @@
 		</aside>
 
 		<div class="flex min-w-0 flex-1 flex-col gap-4">
-			<header class="rounded-[26px] border border-white bg-white px-4 py-3.5 shadow-[0_20px_50px_-36px_rgba(76,29,149,0.4)] sm:px-5">
+			<header class="rounded-[26px] border border-white/10 bg-[#0d1016] px-4 py-3.5 shadow-[0_20px_50px_-36px_rgba(76,29,149,0.4)] sm:px-5">
 				<div class="flex items-center gap-3">
 					<div class="flex items-center gap-2.5 lg:hidden">
 						<div class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-white">
@@ -279,18 +279,18 @@
 							type="text"
 							bind:value={search}
 							placeholder="Buscar key, cliente, venda…"
-							class="w-full rounded-xl border border-violet-100/80 bg-[#faf9ff] py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-300 focus:bg-white focus:ring-4 focus:ring-violet-500/10"
+							class="w-full rounded-xl border border-violet-100/80 bg-[#0f1218] py-2.5 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-violet-300 focus:bg-[#131720] focus:ring-4 focus:ring-violet-500/10"
 						/>
 					</form>
 					<div class="ml-auto flex items-center gap-2.5 md:ml-0">
 						<a
 							href={authState.role === 'reseller' ? '/' : '/orders'}
-							class="hidden h-10 w-10 items-center justify-center rounded-xl border border-violet-100 bg-white text-slate-500 transition hover:bg-violet-50 hover:text-violet-700 sm:flex"
+							class="hidden h-10 w-10 items-center justify-center rounded-xl border border-violet-100 bg-[#0d1016] text-slate-500 transition hover:bg-violet-50 hover:text-violet-300 sm:flex"
 							title={authState.role === 'admin' ? 'Pedidos PIX' : 'Meus pedidos'}
 						>
 							<Icon name="bell" size={18} />
 						</a>
-						<a href="/account" class="flex items-center gap-2.5 rounded-xl border border-violet-100 bg-white py-1.5 pl-1.5 pr-3 transition hover:border-violet-200 hover:bg-violet-50/60">
+						<a href="/account" class="flex items-center gap-2.5 rounded-xl border border-violet-100 bg-[#0d1016] py-1.5 pl-1.5 pr-3 transition hover:border-violet-200 hover:bg-violet-50/60">
 							<span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-violet-700 text-[11px] font-extrabold text-white">
 								{initials(authState.email)}
 							</span>
@@ -304,7 +304,7 @@
 						<button
 							type="button"
 							onclick={() => authState.logout()}
-							class="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-100 bg-white text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+							class="flex h-10 w-10 items-center justify-center rounded-xl border border-violet-100 bg-[#0d1016] text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
 							title="Sair"
 							aria-label="Sair"
 						>

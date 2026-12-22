@@ -248,7 +248,7 @@
 
 		<div class="table-wrap">
 			<table class="w-full text-left">
-				<thead class="bg-[#fbfaff]">
+				<thead class="bg-[#0f1218]">
 					<tr>
 						<th class="th">Venda</th>
 						<th class="th">Cliente</th>
@@ -268,7 +268,7 @@
 						{#each sales as s}
 							<tr class="row">
 								<td class="td">
-									<button type="button" onclick={() => { detail = s; detailOpen = true; }} class="font-extrabold text-violet-700 hover:underline">#{s.number}</button>
+									<button type="button" onclick={() => { detail = s; detailOpen = true; }} class="font-extrabold text-violet-300 hover:underline">#{s.number}</button>
 									<div class="text-[11px] text-slate-400">{formatDate(s.createdAt)}</div>
 								</td>
 								<td class="td">
@@ -280,7 +280,7 @@
 									<div class="font-mono text-[11px] text-slate-400">••••-{s.keyHint}</div>
 								</td>
 								<td class="td">
-									<span class="rounded-full px-2.5 py-1 text-[11px] font-bold {s.sellerRole === 'admin' ? 'bg-violet-50 text-violet-700' : 'bg-slate-100 text-slate-600'}">
+									<span class="rounded-full px-2.5 py-1 text-[11px] font-bold {s.sellerRole === 'admin' ? 'bg-violet-50 text-violet-300' : 'bg-slate-100 text-slate-600'}">
 										{s.sellerRole === 'admin' ? 'Venda direta' : s.sellerName || 'Revendedor'}
 									</span>
 								</td>
@@ -319,11 +319,11 @@
 			</div>
 
 			<div class="grid gap-3 sm:grid-cols-3">
-				<div class="rounded-2xl bg-[#fbfaff] p-3.5">
+				<div class="rounded-2xl bg-[#0f1218] p-3.5">
 					<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Valor da venda</div>
 					<div class="mt-1 text-lg font-extrabold text-slate-900">{formatMoney(detail.amount)}</div>
 				</div>
-				<div class="rounded-2xl bg-[#fbfaff] p-3.5">
+				<div class="rounded-2xl bg-[#0f1218] p-3.5">
 					<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Custo da key</div>
 					<div class="mt-1 text-lg font-extrabold text-slate-700">{formatMoney(detail.cost)}</div>
 				</div>
@@ -346,13 +346,13 @@
 			{#if detail.keyPlain}
 				<div class="rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
 					<div class="mb-2 flex items-center justify-between gap-2">
-						<div class="text-xs font-extrabold text-violet-800">Key completa (venda direta)</div>
+						<div class="text-xs font-extrabold text-violet-300">Key completa (venda direta)</div>
 						<button type="button" onclick={() => copySaleKey(detail)} class="btn-xs"><Icon name="copy" size={13} /> Copiar key</button>
 					</div>
-					<div class="select-all break-all rounded-xl border border-violet-100 bg-white px-3 py-2.5 font-mono text-xs text-slate-700">{detail.keyPlain}</div>
+					<div class="select-all break-all rounded-xl border border-violet-100 bg-[#0d1016] px-3 py-2.5 font-mono text-xs text-slate-700">{detail.keyPlain}</div>
 				</div>
 			{:else}
-				<div class="rounded-2xl bg-[#fbfaff] p-3.5 text-xs text-slate-500">
+				<div class="rounded-2xl bg-[#0f1218] p-3.5 text-xs text-slate-500">
 					A key completa desta venda está disponível na área de keys/pedido do revendedor.
 				</div>
 			{/if}
@@ -374,8 +374,8 @@
 		<div class="space-y-4">
 			<div class="alert-success"><Icon name="checkCircle" size={18} class="mt-0.5 shrink-0" /><span>Venda #{createdSale.sale.number} registrada para {createdSale.sale.clientName}.</span></div>
 			<div class="rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
-				<div class="text-xs font-extrabold text-violet-800">Key gerada — copie agora, ela não fica salva em texto puro na listagem</div>
-				<div class="mt-2 select-all break-all rounded-xl border border-violet-100 bg-white px-3 py-3 font-mono text-sm text-slate-800">{createdSale.key}</div>
+				<div class="text-xs font-extrabold text-violet-300">Key gerada — copie agora, ela não fica salva em texto puro na listagem</div>
+				<div class="mt-2 select-all break-all rounded-xl border border-violet-100 bg-[#0d1016] px-3 py-3 font-mono text-sm text-slate-800">{createdSale.key}</div>
 				<button type="button" onclick={copyCreatedKey} class="btn-primary mt-3 w-full">
 					<Icon name={copiedKey ? 'check' : 'copy'} size={16} /> {copiedKey ? 'Key copiada!' : 'Copiar key'}
 				</button>

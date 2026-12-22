@@ -173,8 +173,8 @@
 	{/if}
 	{#if createdCreds}
 		<div class="card border-violet-200 bg-violet-50/60 p-4">
-			<div class="mb-2 text-sm font-extrabold text-violet-800">Credenciais do novo revendedor — exibição única</div>
-			<div class="grid gap-1.5 font-mono text-sm text-violet-900">
+			<div class="mb-2 text-sm font-extrabold text-violet-300">Credenciais do novo revendedor — exibição única</div>
+			<div class="grid gap-1.5 font-mono text-sm text-violet-300">
 				<div>E-mail: <span class="select-all">{createdCreds.email}</span></div>
 				<div>Senha: <span class="select-all">{createdCreds.password}</span></div>
 			</div>
@@ -193,7 +193,7 @@
 		<div class="card p-8 text-center text-sm text-slate-400">Carregando revendedores…</div>
 	{:else if !resellers.length}
 		<div class="card flex flex-col items-center justify-center gap-3 p-12 text-center">
-			<div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-600"><Icon name="store" size={26} /></div>
+			<div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-400"><Icon name="store" size={26} /></div>
 			<div>
 				<h2 class="text-base font-extrabold text-slate-900">Nenhum revendedor cadastrado</h2>
 				<p class="mt-1 text-sm text-slate-400">Cadastre vendedores para que comprem keys com desconto via PIX e revendam aos clientes.</p>
@@ -207,7 +207,7 @@
 				<article class="card p-5">
 					<div class="flex items-start justify-between gap-3">
 						<div class="flex min-w-0 items-center gap-3">
-							<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-[#3b0f7a] text-sm font-extrabold text-white">
+							<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-[#250a4d] text-sm font-extrabold text-white">
 								{(r.displayName || r.email || 'R').slice(0, 2).toUpperCase()}
 							</div>
 							<div class="min-w-0">
@@ -221,7 +221,7 @@
 					</div>
 
 					<div class="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-semibold">
-						<span class="rounded-full bg-violet-50 px-2.5 py-1 text-violet-700">
+						<span class="rounded-full bg-violet-50 px-2.5 py-1 text-violet-300">
 							{r.discountPercent !== null && r.discountPercent !== undefined ? `Desconto individual ${formatPercent(r.discountPercent)}` : 'Desconto padrão do produto'}
 						</span>
 						{#if r.contact}<span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">{r.contact}</span>{/if}
@@ -229,19 +229,19 @@
 					</div>
 
 					<div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-						<div class="rounded-2xl bg-[#fbfaff] p-3">
+						<div class="rounded-2xl bg-[#0f1218] p-3">
 							<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Keys</div>
 							<div class="mt-1 text-lg font-extrabold text-slate-900">{formatNumber(m.keysTotal)}</div>
 							<div class="text-[10px] text-slate-400">{m.keysAvailable ?? 0} disp. · {m.keysActive ?? 0} ativas</div>
 						</div>
-						<div class="rounded-2xl bg-[#fbfaff] p-3">
+						<div class="rounded-2xl bg-[#0f1218] p-3">
 							<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Clientes</div>
 							<div class="mt-1 text-lg font-extrabold text-slate-900">{formatNumber(m.clientsCount)}</div>
 							<div class="text-[10px] text-slate-400">{m.salesCount ?? 0} venda(s)</div>
 						</div>
 						<div class="rounded-2xl bg-violet-50/70 p-3">
 							<div class="text-[10px] font-bold uppercase tracking-wide text-violet-500">Receita pedidos</div>
-							<div class="mt-1 text-base font-extrabold text-violet-800">{formatMoney(m.ordersRevenue)}</div>
+							<div class="mt-1 text-base font-extrabold text-violet-300">{formatMoney(m.ordersRevenue)}</div>
 							<div class="text-[10px] text-violet-500">{m.ordersPaidCount ?? 0} pedido(s) pago(s)</div>
 						</div>
 						<div class="rounded-2xl bg-amber-50/70 p-3">

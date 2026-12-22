@@ -118,7 +118,7 @@
 		</div>
 		<div class="table-wrap">
 			<table class="w-full text-left">
-				<thead class="bg-[#fbfaff]">
+				<thead class="bg-[#0f1218]">
 					<tr>
 						<th class="th">Cliente</th>
 						<th class="th">Produto / Key</th>

@@ -2,10 +2,92 @@
 
 @theme {
 	--font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+	/* Tema escuro AIMLOCK (mesma paleta do cheat): superficies #080A0C / #0D1016,
+	   roxo #8C1AFF, texto claro, bordas discretas. As escalas sao remapeadas para que
+	   as classes utilitarias existentes continuem legiveis no fundo escuro. */
+	--color-slate-50: #10131a;
+	--color-slate-100: #171b24;
+	--color-slate-200: #252b38;
+	--color-slate-300: #5f6980;
+	--color-slate-400: #7c869c;
+	--color-slate-500: #9199ad;
+	--color-slate-600: #aab2c4;
+	--color-slate-700: #c6ccd9;
+	--color-slate-800: #e0e4ed;
+	--color-slate-900: #f4f6fb;
+	--color-slate-950: #07090d;
+
+	--color-violet-50: #16121f;
+	--color-violet-100: #241a35;
+	--color-violet-200: #352451;
+	--color-violet-300: #c4b5fd;
+	--color-violet-400: #b18cff;
+	--color-violet-500: #a78bfa;
+	--color-violet-600: #8c1aff;
+	--color-violet-700: #6d1fd6;
+	--color-violet-800: #d8c8ff;
+	--color-violet-900: #e9deff;
+	--color-violet-950: #0c0912;
+
+	--color-emerald-50: #0f241b;
+	--color-emerald-100: #143326;
+	--color-emerald-200: #1f4a37;
+	--color-emerald-300: #2f7a59;
+	--color-emerald-400: #4ade80;
+	--color-emerald-500: #34d399;
+	--color-emerald-600: #4ade80;
+	--color-emerald-700: #6ee7a0;
+	--color-emerald-800: #a7f3c3;
+	--color-emerald-900: #d1fae5;
+
+	--color-red-50: #2a1418;
+	--color-red-100: #3a1a20;
+	--color-red-200: #5a252f;
+	--color-red-300: #9b3a48;
+	--color-red-400: #f87171;
+	--color-red-500: #ef4444;
+	--color-red-600: #f87171;
+	--color-red-700: #fca5a5;
+	--color-red-800: #fecaca;
+	--color-red-900: #fee2e2;
+
+	--color-amber-50: #2a2110;
+	--color-amber-100: #3a2d14;
+	--color-amber-200: #5a4420;
+	--color-amber-300: #8a6a2f;
+	--color-amber-400: #fbbf24;
+	--color-amber-500: #f59e0b;
+	--color-amber-600: #fbbf24;
+	--color-amber-700: #fcd34d;
+	--color-amber-800: #fde68a;
+	--color-amber-900: #fef3c7;
+
+	--color-sky-50: #102232;
+	--color-sky-100: #152d42;
+	--color-sky-200: #25455e;
+	--color-sky-300: #3a6a8f;
+	--color-sky-400: #38bdf8;
+	--color-sky-500: #0ea5e9;
+	--color-sky-600: #38bdf8;
+	--color-sky-700: #7dd3fc;
+	--color-sky-800: #bae6fd;
+	--color-sky-900: #e0f2fe;
+
+	--color-orange-50: #2a1a10;
+	--color-orange-100: #3a2414;
+	--color-orange-200: #5a371f;
+	--color-orange-300: #8a5530;
+	--color-orange-400: #fb923c;
+	--color-orange-500: #f97316;
+	--color-orange-600: #fb923c;
+	--color-orange-700: #fdba74;
+	--color-orange-800: #fed7aa;
+	--color-orange-900: #ffedd5;
 }
 
 :root {
-	color-scheme: light;
+	color-scheme: dark;
 }
 
 html,
@@ -15,28 +97,28 @@ body {
 
 body {
 	margin: 0;
-	background: #f4f2fb;
-	color: #1f1b2e;
+	background: #080a0c;
+	color: #eef0f6;
 	font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 	-webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-	background: #ddd6fe;
-	color: #2e1065;
+	background: rgba(140, 26, 255, 0.45);
+	color: #ffffff;
 }
 
 /* Scrollbar discreta */
 * {
 	scrollbar-width: thin;
-	scrollbar-color: #d8d0ee transparent;
+	scrollbar-color: #2a2f3c transparent;
 }
 *::-webkit-scrollbar {
 	width: 8px;
 	height: 8px;
 }
 *::-webkit-scrollbar-thumb {
-	background: #d8d0ee;
+	background: #2a2f3c;
 	border-radius: 999px;
 }
 
@@ -46,15 +128,15 @@ body {
 	}
 
 	.card {
-		@apply rounded-[26px] border border-white bg-white shadow-[0_18px_45px_-30px_rgba(76,29,149,0.35)];
+		@apply rounded-[26px] border border-white/10 bg-[#0d1016] shadow-[0_18px_45px_-30px_rgba(0,0,0,0.85)];
 	}
 
 	.card-soft {
-		@apply rounded-2xl border border-violet-100/80 bg-violet-50/40;
+		@apply rounded-2xl border border-violet-100/80 bg-violet-50/60;
 	}
 
 	.card-dark {
-		@apply rounded-[26px] bg-gradient-to-br from-[#3b0f7a] via-[#5b21b6] to-[#7c3aed] text-white shadow-[0_24px_50px_-24px_rgba(91,33,182,0.65)];
+		@apply rounded-[26px] bg-gradient-to-br from-[#2e1065] via-[#4c1d95] to-[#6d28d9] text-white shadow-[0_24px_50px_-24px_rgba(59,15,122,0.75)];
 	}
 
 	.page-title {
@@ -62,7 +144,7 @@ body {
 	}
 
 	.page-sub {
-		@apply mt-1 text-sm text-slate-500;
+		@apply mt-1 text-sm text-slate-400;
 	}
 
 	.label {
@@ -70,19 +152,19 @@ body {
 	}
 
 	.input {
-		@apply w-full rounded-xl border border-violet-100 bg-[#faf9ff] px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-500/10 disabled:cursor-not-allowed disabled:opacity-60;
+		@apply w-full rounded-xl border border-[#2a2f3c] bg-[#11141c] px-3.5 py-2.5 text-sm text-[#edf0f7] placeholder:text-slate-500 outline-none transition focus:border-violet-400 focus:bg-[#131720] focus:ring-4 focus:ring-violet-500/10 disabled:cursor-not-allowed disabled:opacity-60;
 	}
 
 	.select {
-		@apply w-full appearance-none rounded-xl border border-violet-100 bg-[#faf9ff] px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-500/10 disabled:cursor-not-allowed disabled:opacity-60;
-		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%237c3aed' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+		@apply w-full appearance-none rounded-xl border border-[#2a2f3c] bg-[#11141c] px-3.5 py-2.5 text-sm text-[#edf0f7] outline-none transition focus:border-violet-400 focus:bg-[#131720] focus:ring-4 focus:ring-violet-500/10 disabled:cursor-not-allowed disabled:opacity-60;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23b18cff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
 		background-repeat: no-repeat;
 		background-position: right 0.75rem center;
 		padding-right: 2.25rem;
 	}
 
 	.textarea {
-		@apply w-full rounded-xl border border-violet-100 bg-[#faf9ff] px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-500/10 disabled:cursor-not-allowed disabled:opacity-60;
+		@apply w-full rounded-xl border border-[#2a2f3c] bg-[#11141c] px-3.5 py-2.5 text-sm text-[#edf0f7] placeholder:text-slate-500 outline-none transition focus:border-violet-400 focus:bg-[#131720] focus:ring-4 focus:ring-violet-500/10 disabled:cursor-not-allowed disabled:opacity-60;
 	}
 
 	.btn {
@@ -90,19 +172,19 @@ body {
 	}
 
 	.btn-primary {
-		@apply inline-flex items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_rgba(124,58,237,0.8)] transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50;
+		@apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#8c1aff] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-12px_rgba(140,26,255,0.8)] transition hover:bg-[#7a15e0] disabled:cursor-not-allowed disabled:opacity-50;
 	}
 
 	.btn-dark {
-		@apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#2e1065] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3b0f7a] disabled:cursor-not-allowed disabled:opacity-50;
+		@apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#241a35] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#32234a] disabled:cursor-not-allowed disabled:opacity-50;
 	}
 
 	.btn-secondary {
-		@apply inline-flex items-center justify-center gap-2 rounded-xl border border-violet-100 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-violet-200 hover:bg-violet-50 disabled:cursor-not-allowed disabled:opacity-50;
+		@apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#2a2f3c] bg-[#11141c] px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:border-violet-400/40 hover:bg-[#171b25] disabled:cursor-not-allowed disabled:opacity-50;
 	}
 
 	.btn-soft {
-		@apply inline-flex items-center justify-center gap-2 rounded-xl bg-violet-50 px-3.5 py-2 text-sm font-semibold text-violet-700 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50;
+		@apply inline-flex items-center justify-center gap-2 rounded-xl bg-violet-500/15 px-3.5 py-2 text-sm font-semibold text-violet-300 transition hover:bg-violet-500/25 disabled:cursor-not-allowed disabled:opacity-50;
 	}
 
 	.btn-danger {
@@ -114,7 +196,7 @@ body {
 	}
 
 	.btn-xs {
-		@apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-violet-100 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700 disabled:cursor-not-allowed disabled:opacity-50;
+		@apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#2a2f3c] bg-[#11141c] px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:border-violet-400/40 hover:bg-[#171b25] hover:text-violet-300 disabled:cursor-not-allowed disabled:opacity-50;
 	}
 
 	.badge {
@@ -134,7 +216,7 @@ body {
 	}
 
 	.row {
-		@apply border-t border-violet-50 transition hover:bg-violet-50/40;
+		@apply border-t border-white/5 transition hover:bg-white/[0.03];
 	}
 
 	.alert-error {
@@ -146,23 +228,23 @@ body {
 	}
 
 	.alert-info {
-		@apply flex items-start gap-2 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-medium text-violet-700;
+		@apply flex items-start gap-2 rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-medium text-violet-300;
 	}
 
 	.nav-link {
-		@apply relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-500 transition hover:bg-violet-50 hover:text-violet-700;
+		@apply relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-slate-400 transition hover:bg-white/5 hover:text-white;
 	}
 
 	.nav-link-active {
-		@apply bg-violet-600 text-white shadow-[0_14px_24px_-14px_rgba(124,58,237,0.9)] hover:bg-violet-600 hover:text-white;
+		@apply bg-gradient-to-r from-[#8c1aff] to-[#a855f7] text-white shadow-[0_14px_24px_-14px_rgba(140,26,255,0.9)] hover:bg-gradient-to-r hover:from-[#8c1aff] hover:to-[#a855f7] hover:text-white;
 	}
 
 	.kpi-card {
-		@apply relative overflow-hidden rounded-[24px] border border-white bg-white p-5 shadow-[0_18px_45px_-30px_rgba(76,29,149,0.35)];
+		@apply relative overflow-hidden rounded-[24px] border border-white/10 bg-[#0d1016] p-5 shadow-[0_18px_45px_-30px_rgba(0,0,0,0.85)];
 	}
 
 	.kpi-label {
-		@apply text-xs font-semibold text-slate-500;
+		@apply text-xs font-semibold text-slate-400;
 	}
 
 	.kpi-value {

@@ -15,7 +15,7 @@
 
 <div class="relative inline-flex items-center justify-center" style="width: {size}px; height: {size}px">
 	<svg width={size} height={size} viewBox="0 0 {size} {size}" class="-rotate-90">
-		<circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#f1edfb" stroke-width={stroke} />
+		<circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#1c202b" stroke-width={stroke} />
 		<circle
 			cx={size / 2}
 			cy={size / 2}

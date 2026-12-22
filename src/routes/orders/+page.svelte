@@ -164,7 +164,7 @@
 
 		<div class="table-wrap">
 			<table class="w-full text-left">
-				<thead class="bg-[#fbfaff]">
+				<thead class="bg-[#0f1218]">
 					<tr>
 						<th class="th">Pedido</th>
 						<th class="th">Revendedor</th>
@@ -183,7 +183,7 @@
 						{#each orders as o}
 							<tr class="row">
 								<td class="td">
-									<button type="button" onclick={() => openDetail(o)} class="font-extrabold text-violet-700 hover:underline">#{o.number}</button>
+									<button type="button" onclick={() => openDetail(o)} class="font-extrabold text-violet-300 hover:underline">#{o.number}</button>
 									<div class="font-mono text-[10px] text-slate-400">{o.pixTxid || '—'}</div>
 								</td>
 								<td class="td">
@@ -231,13 +231,13 @@
 			</div>
 
 			<div class="grid gap-3 sm:grid-cols-3">
-				<div class="rounded-2xl bg-[#fbfaff] p-3.5">
+				<div class="rounded-2xl bg-[#0f1218] p-3.5">
 					<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Preço de lista</div>
 					<div class="mt-1 text-base font-extrabold text-slate-700">{formatMoney(detail.listPrice)} × {detail.quantity}</div>
 				</div>
 				<div class="rounded-2xl bg-violet-50/80 p-3.5">
 					<div class="text-[10px] font-bold uppercase tracking-wide text-violet-500">Desconto revendedor</div>
-					<div class="mt-1 text-base font-extrabold text-violet-700">{detail.discountPercent}%</div>
+					<div class="mt-1 text-base font-extrabold text-violet-300">{detail.discountPercent}%</div>
 				</div>
 				<div class="rounded-2xl bg-emerald-50/80 p-3.5">
 					<div class="text-[10px] font-bold uppercase tracking-wide text-emerald-600">Total com desconto</div>
@@ -269,7 +269,7 @@
 					</div>
 					<div class="max-h-56 space-y-1.5 overflow-y-auto">
 						{#each detail.keys ?? [] as k}
-							<div class="flex items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-white px-3 py-2">
+							<div class="flex items-center justify-between gap-2 rounded-xl border border-emerald-100 bg-[#0d1016] px-3 py-2">
 								<span class="select-all break-all font-mono text-xs text-slate-700">{k.key}</span>
 								<button type="button" onclick={() => copyKey(k.key)} class="btn-xs shrink-0">
 									<Icon name={copiedKey === k.key ? 'check' : 'copy'} size={13} /> {copiedKey === k.key ? 'Copiado' : 'Copiar'}
@@ -285,7 +285,7 @@
 			{/if}
 
 			{#if detail.notes}
-				<div class="rounded-2xl bg-[#fbfaff] p-3.5 text-xs text-slate-500">
+				<div class="rounded-2xl bg-[#0f1218] p-3.5 text-xs text-slate-500">
 					<span class="font-bold text-slate-600">Observação:</span> {detail.notes}
 				</div>
 			{/if}
