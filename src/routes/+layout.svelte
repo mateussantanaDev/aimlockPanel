@@ -1,6 +1,7 @@
 <script lang="ts">
 	import './layout.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '#lib/assets/favicon.png';
+	import brandIcon from '#lib/assets/aimlock-icon.png';
 	import type { LayoutProps } from './$types';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -103,16 +104,14 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" type="image/png" href={favicon} />
 	<title>AIMLOCK · Painel de Gestão</title>
 </svelte:head>
 
 {#if authState.loading}
 	<div class="flex min-h-screen items-center justify-center bg-[#080A0C] text-slate-500">
 		<div class="flex flex-col items-center gap-3">
-			<div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600 text-white shadow-lg">
-				<Icon name="shield" size={22} />
-			</div>
+			<img src={brandIcon} alt="AIMLOCK" class="h-14 w-14 rounded-2xl object-contain shadow-lg" />
 			<span class="text-sm font-medium">Carregando painel…</span>
 		</div>
 	</div>
@@ -126,13 +125,8 @@
 				<div class="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full bg-fuchsia-400/20 blur-3xl"></div>
 				<div class="relative">
 					<div class="flex items-center gap-3">
-						<div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/15 text-white backdrop-blur">
-							<Icon name="shield" size={22} />
-						</div>
-						<div>
-							<div class="text-lg font-extrabold tracking-tight text-white">AIMLOCK</div>
-							<div class="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/60">Painel de Gestão</div>
-						</div>
+						<img src={brandIcon} alt="AIMLOCK" class="h-14 w-14 rounded-2xl object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.45)]" />
+						<div class="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">Painel de Gestão</div>
 					</div>
 					<h1 class="mt-12 max-w-sm text-[34px] font-extrabold leading-[1.12] tracking-tight text-white">
 						Controle total de keys, vendas e revendedores.
@@ -159,13 +153,8 @@
 
 			<section class="flex flex-col justify-center p-7 sm:p-10">
 				<div class="mb-8 flex items-center gap-3 lg:hidden">
-					<div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-600 text-white">
-						<Icon name="shield" size={22} />
-					</div>
-					<div>
-						<div class="text-lg font-extrabold tracking-tight text-slate-900">AIMLOCK</div>
-						<div class="text-[11px] font-semibold uppercase tracking-[0.15em] text-violet-500">Painel de Gestão</div>
-					</div>
+					<img src={brandIcon} alt="AIMLOCK" class="h-14 w-14 rounded-2xl object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.35)]" />
+					<div class="text-[11px] font-semibold uppercase tracking-[0.15em] text-violet-300">Painel de Gestão</div>
 				</div>
 				<div>
 					<h2 class="text-[26px] font-extrabold tracking-tight text-slate-900">Bem-vindo de volta</h2>
@@ -216,13 +205,8 @@
 	<div class="flex min-h-screen gap-4 p-3 lg:p-4">
 		<aside class="sticky top-4 hidden h-[calc(100vh-2rem)] w-[248px] shrink-0 flex-col rounded-[28px] border border-white/10 bg-[#0d1016] p-4 shadow-[0_20px_50px_-32px_rgba(76,29,149,0.4)] lg:flex">
 			<div class="flex items-center gap-3 px-2 pb-5 pt-1">
-				<div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-[#250a4d] text-white shadow-[0_12px_20px_-10px_rgba(124,58,237,0.9)]">
-					<Icon name="shield" size={20} />
-				</div>
-				<div class="min-w-0">
-					<div class="text-[17px] font-extrabold leading-none tracking-tight text-slate-900">AIMLOCK</div>
-					<div class="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-violet-400">Gestão</div>
-				</div>
+				<img src={brandIcon} alt="AIMLOCK" class="h-11 w-11 rounded-2xl object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.35)]" />
+				<div class="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-400">Gestão</div>
 			</div>
 
 			<nav class="flex-1 space-y-5 overflow-y-auto pr-1">
@@ -262,10 +246,7 @@
 			<header class="rounded-[26px] border border-white/10 bg-[#0d1016] px-4 py-3.5 shadow-[0_20px_50px_-36px_rgba(76,29,149,0.4)] sm:px-5">
 				<div class="flex items-center gap-3">
 					<div class="flex items-center gap-2.5 lg:hidden">
-						<div class="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-white">
-							<Icon name="shield" size={18} />
-						</div>
-						<span class="text-sm font-extrabold tracking-tight text-slate-900">AIMLOCK</span>
+						<img src={brandIcon} alt="AIMLOCK" class="h-10 w-10 rounded-xl object-contain" />
 					</div>
 					<div class="hidden min-w-0 lg:block">
 						<div class="text-[11px] font-semibold text-slate-400">{todayLabel}</div>
