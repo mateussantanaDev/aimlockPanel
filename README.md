@@ -1,4 +1,4 @@
-# NVER Panel — AIMLOCK Gestão (SvelteKit + Firebase)
+﻿# NVER Panel — AIMLOCK Gestão (SvelteKit + Firebase)
 
 Painel administrativo e portal de revendedores do projeto NVER/AIMLOCK, consumindo as
 Cloud Functions callable do Firebase (`precision-b22d5`, região `us-central1`).
@@ -83,7 +83,7 @@ cd "C:\Users\vieir\Documents\Projeto Padrão\panel"
 npx vercel@latest deploy --prod --yes
 ```
 
-Projeto Vercel `aimlock` (produção: `https://nver-panel.vercel.app`). As funções são
+Projeto Vercel `aimlock` (produção: `https://aimlock-panel.vercel.app`). As funções são
 publicadas separadamente via `firebase deploy --only functions` em `firebase/`.
 
 ## Observações
