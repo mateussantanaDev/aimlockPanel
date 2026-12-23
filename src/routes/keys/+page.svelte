@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { callFn, copyText, downloadCsv, formatDate, formatDay, formatMoney, statusClass, statusLabel } from '#lib/api';
+	import { callFn, copyText, downloadCsv, effectiveHours, formatDate, formatDuration, formatMoney, statusClass, statusLabel } from '#lib/api';
 	import Icon from '#lib/components/Icon.svelte';
 
 	let keys = $state<any[]>([]);
@@ -146,8 +146,8 @@
 	function exportCsv() {
 		downloadCsv(
 			`aimlock-keys-${generatedBatch.slice(0, 8)}.csv`,
-			['key', 'keyHint', 'sku', 'durationDays'],
-			generated.map((k) => [k.key, k.keyHint, k.sku, k.durationDays])
+			['key', 'keyHint', 'sku', 'durationDays', 'durationHours'],
+			generated.map((k) => [k.key, k.keyHint, k.sku, k.durationDays, k.durationHours])
 		);
 	}
 
@@ -190,12 +190,12 @@
 					<span class="label">Produto</span>
 					<select bind:value={productId} required class="select">
 						{#each products as p}
-							<option value={p.id}>{p.name} · {formatMoney(p.price)}</option>
+							<option value={p.id}>{p.name} · {p.price > 0 ? formatMoney(p.price) : 'Grátis'}</option>
 						{/each}
 					</select>
 					{#if selectedProduct}
 						<span class="mt-1 block text-[11px] text-slate-400">
-							{selectedProduct.durationDays === 0 ? 'Lifetime' : `${selectedProduct.durationDays} dia(s)`} · revendedor paga {formatMoney(selectedProduct.resellerPrice)}
+							{formatDuration(selectedProduct.durationDays, selectedProduct.durationHours)} · revendedor paga {formatMoney(selectedProduct.resellerPrice)}
 						</span>
 					{/if}
 				</label>
@@ -309,7 +309,7 @@
 								</td>
 								<td class="td">
 									<div class="font-semibold text-slate-700">{k.productName || k.sku}</div>
-									<div class="text-[11px] text-slate-400">{k.durationDays === 0 ? 'Lifetime' : `${k.durationDays} dia(s)`}</div>
+									<div class="text-[11px] text-slate-400">{formatDuration(k.durationDays, k.durationHours)}</div>
 								</td>
 								<td class="td">
 									{#if k.resellerId}
@@ -324,7 +324,7 @@
 									{#if k.status === 'revoked' && k.revokeReason}<div class="mt-1 max-w-36 truncate text-[11px] text-red-400">{k.revokeReason}</div>{/if}
 								</td>
 								<td class="td font-mono text-xs text-slate-400">{k.boundHwidMasked ?? '—'}</td>
-								<td class="td text-xs text-slate-500">{k.durationDays === 0 && !k.expiresAt ? 'Lifetime' : formatDay(k.expiresAt)}</td>
+								<td class="td text-xs text-slate-500">{#if k.expiresAt}{formatDate(k.expiresAt)}{:else if !effectiveHours(k.durationDays, k.durationHours)}Lifetime{:else}—{/if}</td>
 								<td class="td text-xs text-slate-400">{formatDate(k.createdAt)}</td>
 								<td class="td">
 									<div class="flex flex-wrap justify-end gap-1.5">

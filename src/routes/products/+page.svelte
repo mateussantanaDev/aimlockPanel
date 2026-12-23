@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { callFn, formatMoney, formatPercent } from '#lib/api';
+	import { callFn, formatDuration, formatMoney, formatPercent } from '#lib/api';
 	import Icon from '#lib/components/Icon.svelte';
 	import Modal from '#lib/components/Modal.svelte';
 
@@ -16,7 +16,8 @@
 		sku: '',
 		name: '',
 		description: '',
-		durationDays: 30,
+		durationAmount: 30,
+		durationUnit: 'days' as 'days' | 'hours',
 		price: 0,
 		resellerDiscountPercent: 0,
 		active: true
@@ -37,7 +38,7 @@
 
 	function openNew() {
 		editing = null;
-		form = { sku: '', name: '', description: '', durationDays: 30, price: 0, resellerDiscountPercent: 0, active: true };
+		form = { sku: '', name: '', description: '', durationAmount: 30, durationUnit: 'days', price: 0, resellerDiscountPercent: 0, active: true };
 		modalOpen = true;
 		error = '';
 		success = '';
@@ -45,11 +46,13 @@
 
 	function openEdit(p: any) {
 		editing = p;
+		const hours = Number(p.durationHours ?? 0);
 		form = {
 			sku: p.sku,
 			name: p.name,
 			description: p.description || '',
-			durationDays: Number(p.durationDays ?? 0),
+			durationAmount: hours > 0 ? hours : Number(p.durationDays ?? 0),
+			durationUnit: hours > 0 ? 'hours' : 'days',
 			price: Number(p.price ?? 0),
 			resellerDiscountPercent: Number(p.resellerDiscountPercent ?? 0),
 			active: p.active !== false
@@ -71,10 +74,12 @@
 		error = '';
 		success = '';
 		try {
+			const durationAmount = Math.max(0, Math.trunc(Number(form.durationAmount) || 0));
 			const payload: Record<string, any> = {
 				name: form.name,
 				description: form.description,
-				durationDays: Number(form.durationDays),
+				durationDays: form.durationUnit === 'days' ? durationAmount : 0,
+				durationHours: form.durationUnit === 'hours' ? durationAmount : 0,
 				price: Number(form.price),
 				resellerDiscountPercent: Number(form.resellerDiscountPercent),
 				active: form.active
@@ -105,9 +110,12 @@
 		}
 	}
 
-	function durationLabel(days: number): string {
-		if (!days) return 'Lifetime';
-		return days === 1 ? '1 dia' : `${days} dias`;
+	function durationLabel(days: number, hours?: number): string {
+		return formatDuration(days, hours);
+	}
+
+	function priceLabel(value: number): string {
+		return Number(value) > 0 ? formatMoney(value) : 'Grátis';
 	}
 
 	onMount(load);
@@ -155,7 +163,7 @@
 								<h2 class="text-base font-extrabold leading-tight tracking-tight text-slate-900">{p.name}</h2>
 								<div class="mt-0.5 flex items-center gap-2 text-[11px] font-semibold text-slate-400">
 									<span class="rounded-full bg-violet-50 px-2 py-0.5 font-mono uppercase text-violet-400">{p.sku}</span>
-									<span>{durationLabel(p.durationDays)}</span>
+									<span>{durationLabel(p.durationDays, p.durationHours)}</span>
 								</div>
 							</div>
 						</div>
@@ -171,11 +179,11 @@
 					<div class="mt-4 grid grid-cols-2 gap-3">
 						<div class="rounded-2xl bg-[#0f1218] p-3.5">
 							<div class="text-[10px] font-bold uppercase tracking-wide text-slate-400">Preço de venda</div>
-							<div class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">{formatMoney(p.price)}</div>
+							<div class="mt-1 text-xl font-extrabold tracking-tight text-slate-900">{priceLabel(p.price)}</div>
 						</div>
 						<div class="rounded-2xl bg-violet-50/80 p-3.5">
 							<div class="text-[10px] font-bold uppercase tracking-wide text-violet-500">Preço revendedor</div>
-							<div class="mt-1 text-xl font-extrabold tracking-tight text-violet-300">{formatMoney(p.resellerPrice)}</div>
+							<div class="mt-1 text-xl font-extrabold tracking-tight text-violet-300">{priceLabel(p.resellerPrice)}</div>
 						</div>
 					</div>
 
@@ -218,12 +226,28 @@
 				<input type="text" bind:value={form.name} required placeholder="AIMLOCK — 30 Dias" class="input" maxlength="80" />
 			</label>
 			<label class="block">
-				<span class="label">Duração (dias; 0 = lifetime)</span>
-				<input type="number" min="0" max="3650" bind:value={form.durationDays} required class="input" />
+				<span class="label">Duração (0 = Lifetime)</span>
+				<input
+					type="number"
+					min="0"
+					max={form.durationUnit === 'hours' ? 87600 : 3650}
+					step="1"
+					bind:value={form.durationAmount}
+					required
+					class="input"
+				/>
 			</label>
 			<label class="block">
-				<span class="label">Preço de venda (R$)</span>
-				<input type="number" step="0.01" min="0.01" bind:value={form.price} required class="input" />
+				<span class="label">Unidade da duração</span>
+				<select bind:value={form.durationUnit} class="select">
+					<option value="days">Dias</option>
+					<option value="hours">Horas</option>
+				</select>
+				<span class="mt-1 block text-[11px] text-slate-400">Ex.: 3 horas para teste grátis; 30 dias para plano mensal.</span>
+			</label>
+			<label class="block">
+				<span class="label">Preço de venda (R$; 0 = grátis)</span>
+				<input type="number" step="0.01" min="0" bind:value={form.price} required class="input" />
 			</label>
 			<label class="block">
 				<span class="label">Desconto para revendedor (%)</span>

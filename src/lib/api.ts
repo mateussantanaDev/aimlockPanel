@@ -42,6 +42,27 @@ export function formatPercent(n?: number | null): string {
 	return `${rounded.toLocaleString('pt-BR')}%`;
 }
 
+/** Horas totais de validade: durationHours > 0 tem prioridade; senão durationDays * 24. 0 = lifetime. */
+export function effectiveHours(days?: number | null, hours?: number | null): number {
+	const h = Math.max(0, Math.floor(Number(hours ?? 0) || 0));
+	if (h > 0) return h;
+	return Math.max(0, Math.floor(Number(days ?? 0) || 0)) * 24;
+}
+
+export function formatDuration(days?: number | null, hours?: number | null): string {
+	const h = Math.max(0, Math.floor(Number(hours ?? 0) || 0));
+	const d = Math.max(0, Math.floor(Number(days ?? 0) || 0));
+	if (h > 0) {
+		if (h % 24 === 0) {
+			const dd = h / 24;
+			return dd === 1 ? '1 dia' : `${dd} dias`;
+		}
+		return h === 1 ? '1 hora' : `${h} horas`;
+	}
+	if (!d) return 'Lifetime';
+	return d === 1 ? '1 dia' : `${d} dias`;
+}
+
 export function formatDate(ms?: number | null): string {
 	if (!ms) return '—';
 	return new Date(ms).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });

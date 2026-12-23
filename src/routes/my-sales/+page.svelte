@@ -5,6 +5,7 @@
 		callFn,
 		downloadCsv,
 		formatDate,
+		formatDuration,
 		formatMoney,
 		formatNumber,
 		paymentMethodLabel,
@@ -328,7 +329,7 @@
 			</label>
 			{#if selectedKey}
 				<div class="rounded-2xl bg-violet-50/70 px-3.5 py-2.5 text-xs text-violet-300">
-					Produto: <strong>{selectedKey.productName || selectedKey.sku}</strong> · {selectedKey.durationDays === 0 ? 'Lifetime' : `${selectedKey.durationDays} dia(s)`}
+					Produto: <strong>{selectedKey.productName || selectedKey.sku}</strong> · {formatDuration(selectedKey.durationDays, selectedKey.durationHours)}
 				</div>
 			{/if}
 			<div class="grid gap-4 sm:grid-cols-2">

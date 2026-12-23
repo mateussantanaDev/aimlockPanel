@@ -5,8 +5,10 @@
 		callFn,
 		copyText,
 		downloadCsv,
+		effectiveHours,
 		formatDate,
 		formatDay,
+		formatDuration,
 		formatMoney,
 		formatNumber,
 		formatPercent,
@@ -321,7 +323,7 @@
 								<div>
 									<h3 class="text-base font-extrabold leading-tight tracking-tight text-slate-900">{p.name}</h3>
 									<div class="mt-0.5 text-[11px] font-semibold text-slate-400">
-										{p.durationDays === 0 ? 'Lifetime' : p.durationDays === 1 ? '1 dia' : `${p.durationDays} dias`} · SKU {p.sku}
+										{formatDuration(p.durationDays, p.durationHours)} · SKU {p.sku}
 									</div>
 								</div>
 							</div>
@@ -373,7 +375,7 @@
 								</td>
 								<td class="td">
 									<div class="font-semibold text-slate-700">{o.productName}</div>
-									<div class="text-[11px] text-slate-400">{o.durationDays === 0 ? 'Lifetime' : `${o.durationDays} dia(s)`}</div>
+									<div class="text-[11px] text-slate-400">{formatDuration(o.durationDays, o.durationHours)}</div>
 								</td>
 								<td class="td font-bold text-slate-700">{o.quantity}</td>
 								<td class="td">
@@ -456,7 +458,7 @@
 								</td>
 								<td class="td">
 									<div class="font-semibold text-slate-700">{k.productName || k.sku}</div>
-									<div class="text-[11px] text-slate-400">{k.durationDays === 0 ? 'Lifetime' : `${k.durationDays} dia(s)`}</div>
+									<div class="text-[11px] text-slate-400">{formatDuration(k.durationDays, k.durationHours)}</div>
 								</td>
 								<td class="td"><span class="badge {statusClass(k.status)}">{statusLabel(k.status, 'key')}</span></td>
 								<td class="td">
@@ -464,7 +466,7 @@
 									{#if k.saleAmount !== null && k.saleAmount !== undefined}<div class="text-[11px] text-slate-400">{formatMoney(k.saleAmount)}</div>{/if}
 								</td>
 								<td class="td font-mono text-xs text-slate-400">{k.boundHwidMasked ?? '—'}</td>
-								<td class="td text-xs text-slate-500">{k.durationDays === 0 && !k.expiresAt ? 'Lifetime' : formatDay(k.expiresAt)}</td>
+								<td class="td text-xs text-slate-500">{#if k.expiresAt}{formatDate(k.expiresAt)}{:else if !effectiveHours(k.durationDays, k.durationHours)}Lifetime{:else}—{/if}</td>
 								<td class="td">
 									<div class="flex flex-wrap justify-end gap-1.5">
 										{#if k.status === 'unused' && !k.saleId}
