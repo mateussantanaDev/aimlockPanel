@@ -342,8 +342,8 @@
 					<input type="text" bind:value={form.clientContact} maxlength="120" placeholder="WhatsApp, Discord…" class="input" />
 				</label>
 				<label class="block">
-					<span class="label">Valor cobrado (R$)</span>
-					<input type="number" step="0.01" min="0.01" bind:value={form.amount} required class="input" />
+					<span class="label">Valor cobrado (R$; 0 = grátis)</span>
+					<input type="number" step="0.01" min="0" bind:value={form.amount} required class="input" />
 				</label>
 				<label class="block">
 					<span class="label">Forma de pagamento</span>

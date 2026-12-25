@@ -393,7 +393,7 @@
 					<span class="label">Produto</span>
 					<select bind:value={form.productId} onchange={onProductChange} required class="select">
 						{#each products.filter((p) => p.active !== false) as p}
-							<option value={p.id}>{p.name} · {formatMoney(p.price)}</option>
+							<option value={p.id}>{p.name} · {p.price > 0 ? formatMoney(p.price) : 'Grátis'}</option>
 						{/each}
 					</select>
 				</label>
@@ -406,8 +406,8 @@
 					<input type="text" bind:value={form.clientContact} maxlength="120" placeholder="WhatsApp, Discord, e-mail…" class="input" />
 				</label>
 				<label class="block">
-					<span class="label">Valor da venda (R$)</span>
-					<input type="number" step="0.01" min="0.01" bind:value={form.amount} required class="input" />
+					<span class="label">Valor da venda (R$; 0 = grátis)</span>
+					<input type="number" step="0.01" min="0" bind:value={form.amount} required class="input" />
 				</label>
 				<label class="block">
 					<span class="label">Forma de pagamento</span>
